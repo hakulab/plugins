@@ -73,6 +73,23 @@ Write within the repository's structure for reviewers who have not seen the conv
 - Update the description without asking whenever later pushes, including review fixes, change what it should say, without widening the scope of a merge approval already given. Omit implementation history, such as commit inventories, rebase proofs, and abandoned approaches, unless it explains a current tradeoff, and omit boilerplate sections, generated-by attributions, and emojis unless requested.
 - Keep local-only paths and internal information, including internal URLs and plain-text references, out of commits and descriptions.
 
+When no repository template overrides the structure, use this layout (omitting `## Related Issues` when there are no linked issues):
+
+```markdown
+## Summary
+
+- ...
+
+## Test plan
+
+- [x] ...
+
+## Related Issues
+
+- Closes #<n>
+- Refs #<n>
+```
+
 ### Publication
 
 #### Pushing and rebasing
