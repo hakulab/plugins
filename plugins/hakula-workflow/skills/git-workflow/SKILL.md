@@ -69,8 +69,26 @@ Write within the repository's structure for reviewers who have not seen the conv
 - Open with the concrete problem or goal and the resulting behavior.
 - Give reviewers what they need to assess the change, such as rationale, tradeoffs, measurements, or migration steps.
 - Report each check you ran on the final head with its result, distinguishing verified behavior from untested limits. Give only the output a reviewer needs to trust it, without commit SHAs or incidental store paths and hashes.
+- Place issue and request links in a dedicated `## Related` section at the end of the body, with one bullet per link (`- Closes #<n>`, `- Refs #<n>`).
 - Update the description without asking whenever later pushes, including review fixes, change what it should say, without widening the scope of a merge approval already given. Omit implementation history, such as commit inventories, rebase proofs, and abandoned approaches, unless it explains a current tradeoff, and omit boilerplate sections, generated-by attributions, and emojis unless requested.
 - Keep local-only paths and internal information, including internal URLs and plain-text references, out of commits and descriptions.
+
+When no repository template overrides the structure, use this layout (omitting `## Related` when there are no linked issues or requests):
+
+```markdown
+## Summary
+
+- ...
+
+## Test plan
+
+- [x] ...
+
+## Related
+
+- Closes #<n>
+- Refs #<n>
+```
 
 ### Publication
 
