@@ -37,7 +37,7 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
 
 - **Raw literals**: use a raw string when its content would otherwise need escaping, with the fewest `#` delimiters that work.
 - **Multiline text**: when the project uses `indoc`, use `indoc!` for literals, `formatdoc!` for formatted text, and `writedoc!` with a writer to keep the content indented with its code.
-- **Output lines**: in these macros, keep each output line on one source line, since reindenting a source continuation can change the de-indented text. A closing quote on its own line adds a final newline.
+- **Output lines**: in these macros, keep each output line on one source line, since reindenting a source continuation can change the de-indented text. Always place the closing quote on its own line. When no final newline is wanted, trim it with `.trim_end()` (or `.strip_suffix('\n')` when trailing whitespace is significant).
 - **Captures**: capture format values inline by name, as in `{name}`. Bind an expression to a local named for its placeholder when it is not a plain identifier, so the template reads on its own.
 
 ## Dependencies
