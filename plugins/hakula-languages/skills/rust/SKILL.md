@@ -26,18 +26,19 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
 ## Modules and imports
 
 - **Module files**: put a module with children in `foo.rs` beside its `foo/` directory.
-- **Import groups**: group `use` statements as std, external crates, workspace crates when present, then internal paths, with a blank line between groups.
+- **Import groups**: follow nightly rustfmt's `group_imports = "StdExternalCrate"`. Put `std`, `core`, and `alloc` in the first group, external and workspace crates together in alphabetical order in the second, and `self::`, `super::`, and `crate::` paths in the third. Leave a blank line between groups.
 - **Traits**: import a trait as `Trait as _` when only its methods are used, and by name when code names the trait, such as in a bound.
 
 ## Data
 
 - **Optional fields**: omit `#[serde(default)]` on an ordinary `Option` field, since derived `Deserialize` reads a missing key as `None`. A field using `with` or `deserialize_with` may need an explicit default.
+- **Boolean flags**: for `bool` fields that default to `false`, use `#[serde(skip_serializing_if = "std::ops::Not::not")]` to omit `false` values when serializing.
 
 ## Strings
 
 - **Raw literals**: use a raw string when its content would otherwise need escaping, with the fewest `#` delimiters that work.
 - **Multiline text**: when the project uses `indoc`, use `indoc!` for literals, `formatdoc!` for formatted text, and `writedoc!` with a writer to keep the content indented with its code.
-- **Output lines**: in these macros, keep each output line on one source line, since reindenting a source continuation can change the de-indented text. Always place the closing quote on its own line. When no final newline is wanted, trim it with `.trim_end()` (or `.strip_suffix('\n')` when trailing whitespace is significant).
+- **Output lines**: keep each output line on one source line and the macro's closing `}` on a new line. Put the closing quote at the end of the last content line to omit the trailing newline, or on its own line to include it.
 - **Captures**: capture format values inline by name, as in `{name}`. Bind an expression to a local named for its placeholder when it is not a plain identifier, so the template reads on its own.
 
 ## Dependencies

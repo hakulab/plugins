@@ -129,6 +129,7 @@ When no repository template overrides the structure, use this layout (omitting `
 4. If `mergeStateStatus` reads `BEHIND`, refresh the target branch and rebase the request branch onto it, following the ownership and push safeguards in [Publication](#publication). Repeat steps 2 and 3 on the new head.
 5. Merge with the repository's merge method at that head, such as `gh pr merge <n> --squash --match-head-commit <sha>`. Never pass `--auto`, and pass `--admin` only where the repository documents it.
 6. After the merge, verify the remote state and confirm CI passes on the target branch, using `gh run watch <run-id> --interval 60 --exit-status` on GitHub. For GitHub squash merges, keep GitHub's default commit message. Report a merge queued by GitLab's default auto-merge as pending until it lands.
+7. For each issue linked by `Closes #N` or `Refs #N`, verify which acceptance criteria the merged change satisfies. Mark newly satisfied items `- [x]` in the issue body and leave unmet items unchecked.
 
 ## Conflict resolution
 
