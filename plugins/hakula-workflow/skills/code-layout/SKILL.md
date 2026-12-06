@@ -16,7 +16,7 @@ A code move preserves behavior while making any needed layout and ordering fixes
 
 ## Line breaks
 
-- Wrap code and comments at the project's line limit for the language, counting the indent. Hand-wrap comments because formatters rarely reflow them, and rewrap moved comments toward that limit at their new indent depth. Keep a one-line string literal and any table row holding one unbroken at any length.
+- Wrap code and comments at the project's line limit for the language, counting the indent. Hand-wrap comments because formatters rarely reflow them, and rewrap moved comments toward that limit at their new indent depth. Keep existing breaks between complete sentences when the lines fit and reflowing would save no lines. Keep a one-line string literal and any table row holding one unbroken at any length.
 - Keep each table row on one line.
 - When an external call or argument list has two or more options (bare flags included), keep the command, subcommands, and positionals on the first line, and put each option with its value on its own line one level deeper in the order its parser requires. A mode-selecting flag like `install -d` stays with the command like a subcommand, and a clustered bundle such as `tar -czf` stays whole. Options that the parser requires before a subcommand nest under the command, followed by the subcommand line. Keep a call with at most one option, and a builtin's switches, on one line.
 - A wrapped command starts a deeper line, with its own options nested under it.
@@ -32,6 +32,7 @@ A code move preserves behavior while making any needed layout and ordering fixes
 - An entry added to an existing sequence follows the spacing and grouping its siblings use.
 - Before adding code to a file with section banners, read the banners around the insertion point and place the code under the section that owns its concern, not after whatever code it happens to follow. Give a concern no section owns its own section.
 - Order parameters and fields for readability: group related items, put dependencies before dependents, fall back to alphabetical order, and let API and project conventions win.
+- Place callers before their helpers and order sibling helpers by first call. Arrange sibling handlers in dispatch order, following the match arms when present. Keep their tests and those of sibling helpers in the same sequence as the functions they cover.
 - Group tests by behavior in the order the code runs, and within each behavior put the normal case first, even where a guard checks an error case before it.
 
 ## Embedded code and text
