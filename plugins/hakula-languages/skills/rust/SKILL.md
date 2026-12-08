@@ -8,7 +8,7 @@ description: >-
 
 ## Lints and safety
 
-- **Suppressions**: when a lint exception is justified, use `#[expect(lint, reason = "...")]` so an obsolete exception produces a warning. State why the code triggers the lint today.
+- **Suppressions**: refactor function signatures, types, or control flow to satisfy Clippy before suppressing a warning. When a lint exception is genuinely justified (such as a false positive or an unavoidable structural constraint), use `#[expect(lint, reason = "...")]` so an obsolete exception produces a warning. State why the code triggers the lint today.
 - **Unsafe code**: follow the workspace's unsafe policy. Design unsafe abstractions around safety invariants, including state maintained by surrounding safe code. Document ownership, lifetime, and buffer constraints and any caller safety obligations.
 - **Discarded values**: write `_ = expr` for an intentionally discarded value.
 
