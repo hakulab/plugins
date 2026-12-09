@@ -41,7 +41,7 @@ A code move preserves behavior while making any needed layout and ordering fixes
 
 ## Module layout
 
-Keep sibling modules consistent in structure so parallel code stays predictable to navigate: keep them cohesive in one file each, or split them uniformly by domain. Avoid splitting only one outlier or slicing a module mechanically by syntax role.
+- Keep sibling modules consistent in structure so parallel code stays predictable to navigate: keep them cohesive in one file each, or split them uniformly by domain. Avoid splitting only one outlier or slicing a module mechanically by syntax role.
 
 ## Embedded code and text
 
