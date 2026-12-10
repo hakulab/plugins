@@ -45,5 +45,5 @@ A code move preserves behavior while making any needed layout and ordering fixes
 
 ## Embedded code and text
 
-- Keep standalone helper programs, test support programs, code templates, and substantial prompts in separate files with their language's extension, so formatters and linters check them.
+- Keep scripts, standalone helper programs, test support programs, code templates, and substantial prompts in external files with their language's extension whenever possible, so formatters, linters, syntax highlighters, and tests can check them directly. Extract scripts from configuration, CI workflows, Nix expressions, skills, and inline CLI invocations (`bash -c`, `nu -c`, `python -c`), and reserve inline snippets for trivial one-line glue.
 - Write multiline prompts, messages, and embedded documents with literal line breaks, indented with the code, and strip that indentation with the language's native support or a standard helper, keeping relative indentation. Escapes stay fine for delimiters and programmatic string operations.
