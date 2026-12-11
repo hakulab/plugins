@@ -4,6 +4,7 @@ description: >-
   Lay out code for the reader and for one-line diffs. Use when writing, editing, or reviewing
   code or configuration in any language, including one-line edits, even when the request does
   not mention layout.
+on_tools: ['edit', 'write']
 ---
 
 # Code Layout
