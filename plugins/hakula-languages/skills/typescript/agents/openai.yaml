@@ -1,0 +1,4 @@
+interface:
+  display_name: 'TypeScript'
+  short_description: 'Write and review TypeScript code and configuration'
+  default_prompt: 'Use $typescript to write or review this TypeScript code or configuration.'
