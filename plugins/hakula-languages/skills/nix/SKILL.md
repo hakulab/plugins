@@ -1,7 +1,6 @@
 ---
 name: nix
-description: >-
-  Write and review Nix code. Use when a task touches a `.nix` file.
+description: Write and review Nix code. Use when a task touches a `.nix` file.
 on_files: ['**/*.nix']
 ---
 
