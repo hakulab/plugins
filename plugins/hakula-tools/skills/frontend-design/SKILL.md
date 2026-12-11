@@ -5,6 +5,7 @@ description: >-
   and audience. Use when building or changing any interface, when choosing layout, type, color,
   spacing, motion, or copy, and when reviewing a rendered result, even when the request does not
   mention design.
+on_files: ['**/*.html', '**/*.css', '**/*.scss', '**/*.jsx', '**/*.tsx', '**/*.vue', '**/*.svelte']
 ---
 
 # Frontend Design

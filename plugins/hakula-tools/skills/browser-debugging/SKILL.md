@@ -4,6 +4,8 @@ description: >-
   Investigate web UI failures, visual regressions, and browser performance. Use for browser testing,
   Playwright scripts, screenshots, console or network inspection, and cross-browser reproduction.
 compatibility: Requires Python Playwright for scripted runs
+on_files: ['**/playwright.config.*', '**/playwright/**']
+on_tools: ['*playwright*', '*devtools*', '*DevTools*', '*browser*']
 ---
 
 # Browser Debugging
