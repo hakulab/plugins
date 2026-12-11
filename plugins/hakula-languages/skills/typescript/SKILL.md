@@ -18,17 +18,17 @@ description: >-
 
 Enable these `tsconfig.json` options (`erasableSyntaxOnly` requires TypeScript 5.8 and later).
 
-| Category                   | Options                                                                                                       | Purpose                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Type checking              | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`                                            | Guard nullability, indexed access, and explicit `undefined`                             |
-| Control flow and overrides | `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature` | Require explicit switch breaks, returns, `override`, and bracket index access           |
-| Modules                    | `verbatimModuleSyntax`, `isolatedModules`, `moduleDetection: "force"`, `noUncheckedSideEffectImports`         | Keep module boundaries, single-file transpilation, and side-effect imports explicit     |
-| Erasable syntax            | `erasableSyntaxOnly`                                                                                          | Disallow `enum` (including `const enum`), parameter properties, and runtime `namespace` |
+| Category                   | Options                                                                                                  | Purpose                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Type checking              | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature` | Guard nullability, indexed access, explicit `undefined`, and bracket access on index signatures |
+| Control flow and overrides | `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noImplicitOverride`                                  | Require explicit switch breaks, returns, and `override` annotations                             |
+| Modules                    | `verbatimModuleSyntax`, `isolatedModules`, `moduleDetection: "force"`, `noUncheckedSideEffectImports`    | Keep module boundaries, single-file transpilation, and side-effect imports explicit             |
+| Erasable syntax            | `erasableSyntaxOnly`                                                                                     | Disallow `enum` (including `const enum`), parameter properties, and runtime `namespace`         |
 
 ## Modules and imports
 
 - **Type-only boundaries**: keep type-only imports and exports separate from value imports and exports so erasable type syntax strips cleanly without side effects.
-- **Import groups**: group `node:` builtins, external packages, internal aliases, and relative imports with a blank line between groups, placing value `import` declarations before `import type` declarations within each group.
+- **Import groups**: group `node:` builtins, external packages, internal aliases, and relative imports with a blank line between groups, following the repository's ESLint config for sorting within each group.
 - **Barrels and exports**: expose module and package boundaries through `index.ts` barrels, importing concrete sibling files directly inside a module when a barrel would create a cycle. Use named exports by default, reserving default exports for frameworks or config files that require them.
 
 ## Types and data
@@ -43,7 +43,7 @@ Enable these `tsconfig.json` options (`erasableSyntaxOnly` requires TypeScript 5
 
 ## Layout
 
-Write multi-field object literals and object types with a newline after `{` so Prettier preserves one entry per line with trailing commas, letting the repository's Prettier config wrap other expressions.
+Write multi-field object literals and object types with a newline after `{` so Prettier preserves one entry per line, letting the repository's Prettier config wrap other expressions.
 
 ## Testing
 
