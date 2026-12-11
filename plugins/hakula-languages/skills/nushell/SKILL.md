@@ -4,6 +4,7 @@ description: >-
   Write, review, and debug Nushell scripts and tests. Use when a task touches a `.nu` file or
   Nushell behaves unexpectedly.
 on_files: ['**/*.nu', '**/*.nuon']
+user_invocable: false
 ---
 
 # Nushell

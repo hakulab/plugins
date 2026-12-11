@@ -3,14 +3,27 @@
 # ==================================================================================================
 # Skill Check
 # ==================================================================================================
-# Checks what installers rely on: each `SKILL.md` names its directory and has a description within
-# the Agent Skills limit, skill names are unique across plugins, and the marketplace entries, the
-# `plugins/` directories, and each `plugin.json` name the same plugins. Plugin manifests own versions
-# and use semantic versioning.
+# Checks what installers rely on: each `SKILL.md` names its directory, has a description within the
+# Agent Skills limit, and uses valid optional frontmatter fields, skill names are unique across
+# plugins, and the marketplace entries, the `plugins/` directories, and each `plugin.json` name the
+# same plugins. Plugin manifests own versions and use semantic versioning.
 # ==================================================================================================
 
 const MAX_DESCRIPTION = 1024
 const SEMVER = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$'
+const ALLOWED_FRONTMATTER_KEYS = [
+  "name"
+  "description"
+  "compatibility"
+  "license"
+  "metadata"
+  "allowed-tools"
+  "activation"
+  "user_invocable"
+  "on_files"
+  "on_tools"
+]
+const VALID_ACTIVATIONS = ["on_demand" "always"]
 
 def directories [dir: path]: nothing -> list<string> {
   ls --full-paths $dir
@@ -54,6 +67,24 @@ def frontmatter [file: path]: nothing -> record {
   {meta: $meta}
 }
 
+def glob-list-errors [file: path, meta: record, key: string]: nothing -> list<string> {
+  if not ($key in $meta) {
+    return []
+  }
+  let value = ($meta | get $key)
+  if not ($value | describe | str starts-with "list") or ($value | is-empty) {
+    return [$"($file): ($key) must be a non-empty list of strings"]
+  }
+  let has_invalid = (
+    $value
+    | any {|item| ($item | describe) != "string" or ($item | str trim | is-empty) }
+  )
+  if $has_invalid {
+    return [$"($file): ($key) items must be non-empty strings"]
+  }
+  []
+}
+
 def skill-errors [skill: path]: nothing -> list<string> {
   let file = ($skill | path join "SKILL.md")
   if not ($file | path exists) {
@@ -65,19 +96,39 @@ def skill-errors [skill: path]: nothing -> list<string> {
   }
 
   let name = ($skill | path basename)
-  let description = $parsed.meta.description?
+  let meta = $parsed.meta
+  let description = $meta.description?
+  let unknown_keys = (
+    $meta
+    | columns
+    | where {|key| $key != "version" and $key not-in $ALLOWED_FRONTMATTER_KEYS }
+    | each {|key| $"($file): unknown frontmatter key ($key | to nuon)" }
+  )
   [
-    (if "version" in $parsed.meta { $"($file): version belongs in plugin.json" })
-    (if $parsed.meta.name? != $name {
-      $"($file): name ($parsed.meta.name? | to nuon) differs from its directory ($name)"
+    $unknown_keys
+    (if "version" in $meta { $"($file): version belongs in plugin.json" })
+    (if $meta.name? != $name {
+      $"($file): name ($meta.name? | to nuon) differs from its directory ($name)"
     })
     (if ($description | describe) != "string" or ($description | str trim | is-empty) {
       $"($file): description is missing"
     } else if ($description | str length --chars) > $MAX_DESCRIPTION {
       $"($file): description is longer than ($MAX_DESCRIPTION) characters"
     })
+    (if "activation" in $meta {
+      let activation = $meta.activation
+      if ($activation | describe) != "string" or $activation not-in $VALID_ACTIVATIONS {
+        $"($file): activation must be one of ($VALID_ACTIVATIONS | str join ', ')"
+      }
+    })
+    (if "user_invocable" in $meta and ($meta.user_invocable | describe) != "bool" {
+      $"($file): user_invocable must be a boolean"
+    })
+    (glob-list-errors $file $meta "on_files")
+    (glob-list-errors $file $meta "on_tools")
   ]
   | compact
+  | flatten
 }
 
 def plugin-errors [root: path, entry: record]: nothing -> list<string> {

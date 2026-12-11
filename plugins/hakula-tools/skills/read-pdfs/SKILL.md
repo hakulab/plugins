@@ -5,6 +5,7 @@ description: >-
   page citations, layout checks, or scanned and garbled documents that need visual inspection.
 compatibility: Requires Poppler
 on_files: ['**/*.pdf']
+user_invocable: false
 ---
 
 # Read PDFs

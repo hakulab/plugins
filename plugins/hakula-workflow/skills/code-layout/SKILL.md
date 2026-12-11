@@ -5,6 +5,7 @@ description: >-
   code or configuration in any language, including one-line edits, even when the request does
   not mention layout.
 on_tools: ['edit', 'write']
+user_invocable: false
 ---
 
 # Code Layout

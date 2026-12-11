@@ -6,6 +6,7 @@ description: >-
 compatibility: Requires Python Playwright for scripted runs
 on_files: ['**/playwright.config.*', '**/playwright/**']
 on_tools: ['*playwright*', '*devtools*', '*DevTools*', '*browser*']
+user_invocable: true
 ---
 
 # Browser Debugging

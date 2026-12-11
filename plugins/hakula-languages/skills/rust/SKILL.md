@@ -2,6 +2,7 @@
 name: rust
 description: Write and review Rust code. Use when a task touches a `.rs` file or a Cargo manifest.
 on_files: ['**/*.rs', '**/Cargo.toml', '**/Cargo.lock']
+user_invocable: false
 ---
 
 # Rust

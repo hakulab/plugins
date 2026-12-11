@@ -6,6 +6,7 @@ description: >-
   spacing, motion, or copy, and when reviewing a rendered result, even when the request does not
   mention design.
 on_files: ['**/*.html', '**/*.css', '**/*.scss', '**/*.jsx', '**/*.tsx', '**/*.vue', '**/*.svelte']
+user_invocable: true
 ---
 
 # Frontend Design
