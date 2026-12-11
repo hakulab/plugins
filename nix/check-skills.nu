@@ -68,7 +68,7 @@ def frontmatter [file: path]: nothing -> record {
 }
 
 def glob-list-errors [file: path, meta: record, key: string]: nothing -> list<string> {
-  if not ($key in $meta) {
+  if $key not-in $meta {
     return []
   }
   let value = ($meta | get $key)
@@ -107,7 +107,7 @@ def skill-errors [skill: path]: nothing -> list<string> {
   [
     $unknown_keys
     (if "version" in $meta { $"($file): version belongs in plugin.json" })
-    (if $meta.name? != $name {
+    (if ($meta.name? | describe) != "string" or $meta.name != $name {
       $"($file): name ($meta.name? | to nuon) differs from its directory ($name)"
     })
     (if ($description | describe) != "string" or ($description | str trim | is-empty) {
