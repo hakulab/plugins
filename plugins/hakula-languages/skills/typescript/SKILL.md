@@ -27,7 +27,7 @@ description: >-
 - **Immutability and precision**: use `readonly` and `readonly T[]` for immutable inputs and config, `satisfies` to validate object literals without widening their inferred types, and `as const` objects with derived union types to model closed sets.
 - **Naming**: configure `@typescript-eslint/naming-convention` to require `PascalCase` for `typeLike` declarations (`interface`, `type`, `class`, and type parameters).
 - **Boundary annotations**: annotate return types on exported and public functions and library boundaries so declarations stay compatible with `isolatedDeclarations`, letting trivial internal helpers rely on inference.
-- **Template literals**: enforce `@typescript-eslint/restrict-template-expressions` so template interpolations accept only strings and numbers. Because overriding the rule after `strictTypeChecked` replaces its options object and resets omitted boolean flags to `true`, pass `allowNumber: true` alongside `allowAny: false`, `allowBoolean: false`, `allowNever: false`, `allowNullish: false`, and `allowRegExp: false`, plus `allow: []` when built-in types such as `Error`, `URL`, and `URLSearchParams` should also be rejected.
+- **Template literals**: enforce `@typescript-eslint/restrict-template-expressions` so template interpolations accept only strings and numbers. Because overriding the rule after `strictTypeChecked` replaces its options object and reverts omitted options to the rule's defaults, pass `allowNumber: true` alongside `allowAny: false`, `allowBoolean: false`, `allowNever: false`, `allowNullish: false`, and `allowRegExp: false`, plus `allow: []` when built-in types such as `Error`, `URL`, and `URLSearchParams` should also be rejected.
 
 ## Errors
 
@@ -37,7 +37,7 @@ description: >-
 ## Formatting and layout
 
 - **Prettier baseline**: configure Prettier in project files so every invocation shares the same settings (`printWidth: 100`, `singleQuote: true`, `quoteProps: "consistent"`, `tabWidth: 2`, and `trailingComma: "all"`).
-- **One-line-diff layout**: write multi-field object literals, object types, and interfaces with a newline after `{` so Prettier preserves one entry per line with trailing commas, and let Prettier wrap unions, intersections, chained calls, multi-clause conditions, and destructuring at `printWidth: 100`.
+- **One-line-diff layout**: write multi-field object literals and object types with a newline after `{` so Prettier preserves one entry per line with trailing commas, and let Prettier wrap unions, intersections, chained calls, multi-clause conditions, and destructuring at `printWidth: 100`.
 - **Control-flow braces**: always brace control-flow blocks (`curly`).
 
 ## Testing
