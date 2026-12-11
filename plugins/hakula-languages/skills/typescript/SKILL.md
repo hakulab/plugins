@@ -43,7 +43,7 @@ Enable these `tsconfig.json` options (`erasableSyntaxOnly` requires TypeScript 5
 
 ## Layout
 
-Write multi-field object literals and object types with a newline after `{` so Prettier preserves one entry per line, letting the repository's Prettier config wrap other expressions.
+- **One-line-diff objects**: write multi-field object literals and object types with a newline after `{` so Prettier preserves one entry per line, letting the repository's Prettier config wrap other expressions.
 
 ## Testing
 
