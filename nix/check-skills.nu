@@ -1,7 +1,17 @@
 #!/usr/bin/env nu
 
-# Validate marketplace entries, plugin manifests, and `SKILL.md` frontmatter under a repo root.
+# ==================================================================================================
+# Skill Check
+# ==================================================================================================
+# Checks what installers rely on: each `SKILL.md` names its directory, has a description within the
+# Agent Skills limit, and uses valid optional frontmatter fields; skill names are unique across
+# plugins; and the marketplace entries, the `plugins/` directories, and each `plugin.json` name the
+# same plugins with semantic versions.
+# ==================================================================================================
 
+# --------------------------------------------------------------------------------------------------
+# Constants
+# --------------------------------------------------------------------------------------------------
 const MAX_DESCRIPTION = 1024
 const SEMVER = '^\d+\.\d+\.\d+$'
 const ALLOWED_FRONTMATTER_KEYS = [
@@ -18,6 +28,9 @@ const ALLOWED_FRONTMATTER_KEYS = [
 ]
 const VALID_ACTIVATIONS = ["on-demand" "always"]
 
+# --------------------------------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------------------------------
 def directories [dir: path]: nothing -> list<path> {
   ls --full-paths $dir
   | where type == "dir"
@@ -57,6 +70,9 @@ def frontmatter [file: path]: nothing -> record {
   {meta: $meta}
 }
 
+# --------------------------------------------------------------------------------------------------
+# Checks
+# --------------------------------------------------------------------------------------------------
 def skill-errors [skill: path]: nothing -> list<string> {
   let file = ($skill | path join "SKILL.md")
   if not ($file | path exists) {
@@ -129,6 +145,9 @@ def plugin-errors [root: path, entry: record]: nothing -> list<string> {
   | compact
 }
 
+# --------------------------------------------------------------------------------------------------
+# Entry point
+# --------------------------------------------------------------------------------------------------
 # Check the marketplace and skills under `root`, printing every error and exiting nonzero on any.
 def main [
   root: path # Repository root holding `.claude-plugin/` and `plugins/`
