@@ -3,10 +3,10 @@
 # ==================================================================================================
 # Skill Check
 # ==================================================================================================
-# Checks what installers rely on: each `SKILL.md` names its directory, has a description within the
-# Agent Skills limit, and uses valid optional frontmatter fields; skill names are unique across
-# plugins; and the marketplace entries, the `plugins/` directories, and each `plugin.json` name the
-# same plugins with semantic versions.
+# Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
+# Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
+# across plugins, and marketplace entries, `plugins/` directories, and `plugin.json` manifests
+# must agree on the same plugins with semantic versions.
 # ==================================================================================================
 
 # --------------------------------------------------------------------------------------------------
