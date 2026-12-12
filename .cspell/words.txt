@@ -64,6 +64,7 @@ sgconfig
 shellcheck
 shfmt
 slideuments
+subpaths
 substituters
 thiserror
 tmutil
