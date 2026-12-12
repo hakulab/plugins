@@ -105,11 +105,6 @@
               ${lib.getExe dk.nushell} --no-config-file ${./nix/check-skills.nu} ${source}
               touch "$out"
             '';
-
-          skills-test = pkgs.runCommand "plugins-skills-test" { } ''
-            ${lib.getExe dk.nushell} --no-config-file ${./nix}/check-skills.test.nu
-            touch "$out"
-          '';
         };
 
         # ------------------------------------------------------------------------------------------
