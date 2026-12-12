@@ -27,13 +27,27 @@ def directories [dir: path]: nothing -> list<path> {
 
 # Parse `SKILL.md` YAML frontmatter as a record, or return `{error: ...}`.
 def frontmatter [file: path]: nothing -> record {
-  let lines = (open --raw $file | into string | lines)
-  let end = ($lines | skip 1 | enumerate | where item == "---" | first)
+  let lines = (
+    open --raw $file
+    | into string
+    | lines
+  )
+  let end = (
+    $lines
+    | skip 1
+    | enumerate
+    | where item == "---"
+    | first
+  )
   if ($lines | first) != "---" or $end == null {
     return {error: "no YAML frontmatter"}
   }
   let meta = try {
-    $lines | skip 1 | first $end.index | str join "\n" | from yaml
+    $lines
+    | skip 1
+    | first $end.index
+    | str join "\n"
+    | from yaml
   } catch {|err|
     return {error: $err.rendered}
   }
@@ -136,9 +150,21 @@ def main [
       (if $named != $plugins {
         $"marketplace.json: entries ($named | to nuon) differ from plugins/ ($plugins | to nuon)"
       })
-      ($skill_dirs | where {|dir| not ($dir | path exists) } | each {|dir| $"($dir): missing" })
-      ($entries | each {|entry| plugin-errors $root $entry } | flatten)
-      ($skills | each {|skill| skill-errors $skill } | flatten)
+      (
+        $skill_dirs
+        | where {|dir| not ($dir | path exists) }
+        | each {|dir| $"($dir): missing" }
+      )
+      (
+        $entries
+        | each {|entry| plugin-errors $root $entry }
+        | flatten
+      )
+      (
+        $skills
+        | each {|skill| skill-errors $skill }
+        | flatten
+      )
       (
         $skills
         | path basename
