@@ -4,7 +4,8 @@ description: >-
   Read or review local PDFs with Poppler text extraction and page rendering. Use for PDF summaries,
   page citations, layout checks, or scanned and garbled documents that need visual inspection.
 compatibility: Requires Poppler
-on_files: ['**/*.pdf']
+on-files: ['**/*.pdf']
+user-invocable: false
 ---
 
 # Read PDFs

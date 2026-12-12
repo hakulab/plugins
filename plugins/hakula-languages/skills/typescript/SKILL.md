@@ -3,6 +3,8 @@ name: typescript
 description: >-
   Write and review TypeScript code. Use when a task touches a `.ts`, `.tsx`, `.mts`, or `.cts`
   file, a `tsconfig.json`, or TypeScript lint and format configuration.
+on-files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/tsconfig*.json']
+user-invocable: false
 ---
 
 # TypeScript

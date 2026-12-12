@@ -3,7 +3,8 @@ name: cspell
 description: >-
   Diagnose spelling failures and maintain CSpell dictionaries and local exceptions. Use when adding
   accepted words, preserving required misspellings, or reviewing spelling configuration.
-on_files: ['**/cspell.json', '**/.cspell.json', '**/cspell.config.*', '**/.cspell/**']
+on-files: ['**/cspell.json', '**/.cspell.json', '**/cspell.config.*', '**/.cspell/**']
+user-invocable: true
 ---
 
 # CSpell

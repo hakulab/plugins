@@ -1,7 +1,8 @@
 ---
 name: nix
 description: Write and review Nix code. Use when a task touches a `.nix` file.
-on_files: ['**/*.nix']
+on-files: ['**/*.nix']
+user-invocable: false
 ---
 
 # Nix

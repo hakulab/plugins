@@ -3,32 +3,48 @@
 # ==================================================================================================
 # Skill Check
 # ==================================================================================================
-# Checks what installers rely on: each `SKILL.md` names its directory and has a description within
-# the Agent Skills limit, skill names are unique across plugins, and the marketplace entries, the
-# `plugins/` directories, and each `plugin.json` name the same plugins. Plugin manifests own versions
-# and use semantic versioning.
+# Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
+# Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
+# across plugins, and marketplace entries, `plugins/` directories, and `plugin.json` manifests
+# must agree on the same plugins with semantic versions.
 # ==================================================================================================
 
+# --------------------------------------------------------------------------------------------------
+# Constants
+# --------------------------------------------------------------------------------------------------
 const MAX_DESCRIPTION = 1024
-const SEMVER = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$'
+const SEMVER = '^\d+\.\d+\.\d+$'
+const ALLOWED_FRONTMATTER_KEYS = [
+  "name"
+  "description"
+  "compatibility"
+  "license"
+  "metadata"
+  "allowed-tools"
+  "activation"
+  "user-invocable"
+  "on-files"
+  "on-tools"
+]
+const VALID_ACTIVATIONS = ["on-demand" "always"]
 
-def directories [dir: path]: nothing -> list<string> {
+# --------------------------------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------------------------------
+def directories [dir: path]: nothing -> list<path> {
   ls --full-paths $dir
   | where type == "dir"
   | get name
-  | path basename
   | sort
 }
 
-# The `SKILL.md` frontmatter as a record, or the reason it cannot be read.
+# Parse `SKILL.md` YAML frontmatter as a record, or return `{error: ...}`.
 def frontmatter [file: path]: nothing -> record {
-  let text = try {
+  let lines = (
     open --raw $file
     | into string
-  } catch {|err|
-    return {error: $err.msg}
-  }
-  let lines = ($text | lines)
+    | lines
+  )
   let end = (
     $lines
     | skip 1
@@ -54,6 +70,9 @@ def frontmatter [file: path]: nothing -> record {
   {meta: $meta}
 }
 
+# --------------------------------------------------------------------------------------------------
+# Checks
+# --------------------------------------------------------------------------------------------------
 def skill-errors [skill: path]: nothing -> list<string> {
   let file = ($skill | path join "SKILL.md")
   if not ($file | path exists) {
@@ -65,18 +84,43 @@ def skill-errors [skill: path]: nothing -> list<string> {
   }
 
   let name = ($skill | path basename)
-  let description = $parsed.meta.description?
+  let meta = $parsed.meta
+  let desc = $meta.description?
   [
-    (if "version" in $parsed.meta { $"($file): version belongs in plugin.json" })
-    (if $parsed.meta.name? != $name {
-      $"($file): name ($parsed.meta.name? | to nuon) differs from its directory ($name)"
+    (
+      $meta
+      | columns
+      | where {|key| $key not-in $ALLOWED_FRONTMATTER_KEYS }
+      | each {|key| $"($file): unknown frontmatter key ($key | to nuon)" }
+    )
+    (if ($meta.name? | describe) != "string" or $meta.name != $name {
+      $"($file): name ($meta.name? | to nuon) differs from its directory ($name)"
     })
-    (if ($description | describe) != "string" or ($description | str trim | is-empty) {
+    (if ($desc | describe) != "string" or ($desc | str trim | is-empty) {
       $"($file): description is missing"
-    } else if ($description | str length --chars) > $MAX_DESCRIPTION {
+    } else if ($desc | str length --chars) > $MAX_DESCRIPTION {
       $"($file): description is longer than ($MAX_DESCRIPTION) characters"
     })
+    (if "activation" in $meta and (
+      ($meta.activation | describe) != "string" or $meta.activation not-in $VALID_ACTIVATIONS
+    ) {
+      $"($file): activation must be one of ($VALID_ACTIVATIONS | str join ', ')"
+    })
+    (if "user-invocable" in $meta and ($meta.user-invocable | describe) != "bool" {
+      $"($file): user-invocable must be a boolean"
+    })
+    (
+      ["on-files" "on-tools"]
+      | where {|key| $key in $meta }
+      | each {|key|
+        let val = ($meta | get $key)
+        if ($val | describe) != "list<string>" or ($val | any {|s| $s | str trim | is-empty }) {
+          $"($file): ($key) must be a non-empty list of non-empty strings"
+        }
+      }
+    )
   ]
+  | flatten
   | compact
 }
 
@@ -101,57 +145,57 @@ def plugin-errors [root: path, entry: record]: nothing -> list<string> {
   | compact
 }
 
+# --------------------------------------------------------------------------------------------------
+# Entry point
+# --------------------------------------------------------------------------------------------------
 # Check the marketplace and skills under `root`, printing every error and exiting nonzero on any.
 def main [
   root: path # Repository root holding `.claude-plugin/` and `plugins/`
 ] {
   let entries = (open ($root | path join ".claude-plugin/marketplace.json")).plugins
-  let plugins = (directories ($root | path join "plugins"))
+  let plugin_dirs = (directories ($root | path join "plugins"))
+  let plugins = ($plugin_dirs | path basename)
   let named = ($entries | get name | sort)
-  let skill_dirs = ($plugins | each {|plugin| $root | path join "plugins" $plugin "skills" })
+  let skill_dirs = ($plugin_dirs | each {|dir| $dir | path join "skills" })
   let skills = (
     $skill_dirs
     | where {|dir| $dir | path exists }
-    | each {|dir|
-      directories $dir
-      | each {|name|
-        {
-          name: $name
-          path: ($dir | path join $name)
-        }
-      }
-    }
+    | each {|dir| directories $dir }
     | flatten
   )
 
-  let errors = [
-    (if $named != $plugins {
-      [$"marketplace.json: entries ($named | to nuon) differ from plugins/ ($plugins | to nuon)"]
-    })
-    (
-      $skill_dirs
-      | where {|dir| not ($dir | path exists) }
-      | each {|dir| $"($dir): missing" }
-    )
-    (
-      $entries
-      | each {|entry| plugin-errors $root $entry }
-      | flatten
-    )
-    (
-      $skills
-      | each {|skill| skill-errors $skill.path }
-      | flatten
-    )
-    (
-      $skills
-      | group-by name
-      | items {|name, group| if ($group | length) > 1 { $"skill ($name) is in several plugins" } }
-      | compact
-    )
-  ]
-  | compact
-  | flatten
+  let errors = (
+    [
+      (if $named != $plugins {
+        $"marketplace.json: entries ($named | to nuon) differ from plugins/ ($plugins | to nuon)"
+      })
+      (
+        $skill_dirs
+        | where {|dir| not ($dir | path exists) }
+        | each {|dir| $"($dir): missing" }
+      )
+      (
+        $entries
+        | each {|entry| plugin-errors $root $entry }
+        | flatten
+      )
+      (
+        $skills
+        | each {|skill| skill-errors $skill }
+        | flatten
+      )
+      (
+        $skills
+        | path basename
+        | group-by
+        | items {|name, group|
+          if ($group | length) > 1 { $"skill ($name) is in several plugins" }
+        }
+      )
+    ]
+    | flatten
+    | compact
+  )
 
   for error in $errors { print -e $error }
   if ($errors | is-not-empty) {

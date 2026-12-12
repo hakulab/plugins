@@ -3,7 +3,8 @@ name: nushell
 description: >-
   Write, review, and debug Nushell scripts and tests. Use when a task touches a `.nu` file or
   Nushell behaves unexpectedly.
-on_files: ['**/*.nu', '**/*.nuon']
+on-files: ['**/*.nu', '**/*.nuon']
+user-invocable: false
 ---
 
 # Nushell
