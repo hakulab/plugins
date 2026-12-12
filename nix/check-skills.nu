@@ -19,11 +19,11 @@ const ALLOWED_FRONTMATTER_KEYS = [
   "metadata"
   "allowed-tools"
   "activation"
-  "user_invocable"
-  "on_files"
-  "on_tools"
+  "user-invocable"
+  "on-files"
+  "on-tools"
 ]
-const VALID_ACTIVATIONS = ["on_demand" "always"]
+const VALID_ACTIVATIONS = ["on-demand" "always"]
 
 def directories [dir: path]: nothing -> list<string> {
   ls --full-paths $dir
@@ -121,11 +121,11 @@ def skill-errors [skill: path]: nothing -> list<string> {
         $"($file): activation must be one of ($VALID_ACTIVATIONS | str join ', ')"
       }
     })
-    (if "user_invocable" in $meta and ($meta.user_invocable | describe) != "bool" {
-      $"($file): user_invocable must be a boolean"
+    (if "user-invocable" in $meta and ($meta.user-invocable | describe) != "bool" {
+      $"($file): user-invocable must be a boolean"
     })
-    (glob-list-errors $file $meta "on_files")
-    (glob-list-errors $file $meta "on_tools")
+    (glob-list-errors $file $meta "on-files")
+    (glob-list-errors $file $meta "on-tools")
   ]
   | compact
   | flatten
