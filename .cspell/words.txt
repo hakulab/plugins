@@ -5,7 +5,6 @@ autoplay
 autoplaying
 BEMANI
 Butterick
-cachix
 callees
 Clippy
 Datawrapper
