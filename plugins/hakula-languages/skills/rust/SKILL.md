@@ -32,6 +32,7 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
 
 ## Data
 
+- **Serialization**: use `#[derive(Serialize, Deserialize)]` with serde attributes when derive covers the schema, avoiding hand-rolled JSON or structured serializers.
 - **Optional fields**: omit `#[serde(default)]` on an ordinary `Option` field, since derived `Deserialize` reads a missing key as `None`. A field using `with` or `deserialize_with` may need an explicit default.
 - **Boolean flags**: for `bool` fields that default to `false`, use `#[serde(skip_serializing_if = "std::ops::Not::not")]` to omit `false` values when serializing.
 
@@ -39,8 +40,9 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
 
 - **Raw literals**: use a raw string when its content would otherwise need escaping, with the fewest `#` delimiters that work.
 - **Multiline text**: when the project uses `indoc`, use `indoc!` for literals, `formatdoc!` for formatted text, and `writedoc!` with a writer to keep the content indented with its code.
-- **Output lines**: keep each output line on one source line and the macro's closing `}` on a new line. Put the closing quote at the end of the last content line to omit the trailing newline, or on its own line to include it.
+- **Output lines**: keep each output line on one source line. To include a trailing newline, start the opening quote on the `{` line (`{"\n`) and place the closing `"}` together at the outer base indent. To omit the trailing newline, put `"` at the end of the last content line and `}` on a new line at the outer base indent. Never align `"` with the content or put an opening or closing `"` on its own indented line.
 - **Captures**: capture format values inline by name, as in `{name}`. Bind an expression to a local named for its placeholder when it is not a plain identifier, so the template reads on its own.
+- **Joined parts**: prefer collecting optional parts into a `Vec` and combining them with `.join()` over splicing leading-space or leading-comma fragments into format strings.
 
 ## Dependencies
 
