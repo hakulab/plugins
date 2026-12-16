@@ -53,7 +53,7 @@ Then reread the target from these perspectives:
 - **Consumers across boundaries**: For each new or changed type, variant, message, flag, or default, find every consumer, including dispatch points outside the diff that might silently drop it.
 - **History**: Check `git log` and `git blame` for touched lines, along with earlier review comments on the same files, to identify constraints the change might break.
 - **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom. Flag workarounds that get checks passing: skipped, ignored, or platform-gated tests that could be made hermetic, retries or sleeps, suppressions that hide real problems (`|| true`, `continue-on-error`, ignore and allowlist entries), and special cases for specific commits or data. Name the root cause and the fix at the layer that owns it.
-- **Mechanical rule compliance / readability regressions**: Flag formatting distortions, redundant wrappers, or extra workarounds introduced to satisfy a literal reading of a convention or silence a lint when a simpler idiomatic form exists.
+- **Mechanical rule compliance**: Flag formatting distortions, redundant wrappers, or extra workarounds introduced to satisfy a literal reading of a convention or silence a lint when a simpler idiomatic form exists.
 
 ## Fan out and verify
 
@@ -61,7 +61,7 @@ Review a small target in one pass. For a whole repository, a large diff, or seve
 
 Keep reviewer briefs blinded to the author's implementation brief, checklist, and rule interpretations: pass only the target, revision or diff range, and verification command results so the reviewer judges the code from first principles. When an explicit design or plan conformance check is requested, pass only the design document separately. Reviewer roles may lack a shell, so run coverage, builds, and other commands yourself.
 
-A delegated reviewer edits no files and runs no mutating commands. When its target warrants it, it fans out and merges as the paragraph above describes, returning one report as text in the [report](#report) format.
+A delegated reviewer edits no files and runs no mutating commands. When its target warrants it, it fans out and merges as the fan-out rules above describe, returning one report as text in the [report](#report) format.
 
 In Fix mode, and in a re-review the user asks for, cover the whole changed construct and its surroundings again.
 
