@@ -27,6 +27,7 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
 ## Modules and imports
 
 - **Module files**: put a module with children in `foo.rs` beside its `foo/` directory.
+- **Import placement**: place `use` declarations at module scope, reserving function-local `use` for enum-variant imports scoped to a single `match` or block.
 - **Import groups**: follow nightly rustfmt's `group_imports = "StdExternalCrate"`. Put `std`, `core`, and `alloc` in the first group, external and workspace crates together in alphabetical order in the second, and `self::`, `super::`, and `crate::` paths in the third. Leave a blank line between groups.
 - **Traits**: import a trait as `Trait as _` when only its methods are used, and by name when code names the trait, such as in a bound.
 
