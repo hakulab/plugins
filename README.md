@@ -8,7 +8,7 @@ Hakula's agent skills, packaged as plugins for Claude Code, Codex, and OMP.
 
 ## Plugins
 
-The `hakula-plugins` marketplace holds four plugins. Each skill is a self-contained [Agent Skills](https://agentskills.io/specification) directory under `plugins/<plugin>/skills/`, and a skill's `compatibility` field names the tools it needs.
+The `hakula-plugins` marketplace holds five plugins. Four live under `plugins/<plugin>/skills/` as self-contained [Agent Skills](https://agentskills.io/specification) directories, where each skill's `compatibility` field names the tools it needs, and [`agent-memory`](https://github.com/hakulab/agent-memory) is an external plugin providing a local Markdown memory store, MCP server, hooks, and skills.
 
 | Plugin             | Skills                                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
@@ -16,6 +16,7 @@ The `hakula-plugins` marketplace holds four plugins. Each skill is a self-contai
 | `hakula-languages` | `nix`, `nushell`, `rust`, `typescript`                                                                 |
 | `hakula-tools`     | `ast-grep`, `browser-debugging`, `cspell`, `disk-cleanup`, `find-docs`, `frontend-design`, `read-pdfs` |
 | `hakula-agents`    | `acp-delegate`, `harness-repair`, `model-delegation`                                                   |
+| `agent-memory`     | `memory-dream`, `memory-migrate`                                                                       |
 
 Several skills refer to each other by name, so install `hakula-workflow` beside any other plugin.
 
@@ -70,7 +71,7 @@ omp plugin upgrade
 
 ### Nix
 
-The flake exports `lib.skills`, which maps each skill name to its directory with the tests and stubs left out. A Home Manager module can link every skill into a client's skills directory:
+The flake exports `lib.skills`, which maps each local skill name under `plugins/` to its directory with the tests and stubs left out. A Home Manager module can link those skills into a client's skills directory:
 
 ```nix
 plugins = {
