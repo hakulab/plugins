@@ -30,7 +30,7 @@ A delegate that disagrees with the brief or a review finding stops the affected 
 
 ## Independent review and evidence
 
-Have a flagship-tier reviewer independent of the implementer review every delegated implementation and its tests, scaling to a focused review for minor mechanical changes. Require each verification claim to name its command, full commit SHA on the branch head, worktree path, and outcome. Independently inspect or rerun the relevant checks at that revision, and check the live branch head at acceptance.
+Have a flagship-tier reviewer independent of the implementer review every delegated implementation and its tests, scaling to a focused review for minor mechanical changes. Keep independent review briefs blinded to the implementer's brief, checklist, and rule interpretations, following the brief inputs in the `review` skill. High-risk or release-gating diffs benefit from cross-model-family review when available. Require each verification claim to name its command, full commit SHA on the branch head, worktree path, and outcome. Independently inspect or rerun the relevant checks at that revision, and check the live branch head at acceptance.
 
 Rerun any probe cited to support a deviation from the brief or a review finding at the same revision, and resolve any discrepancy before accepting the deviation. Reconcile sibling consistency, cross-references, and behavior descriptions against current code and affected documents.
 
