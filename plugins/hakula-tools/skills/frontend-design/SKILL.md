@@ -19,7 +19,7 @@ Project conventions govern the stack and tooling. WCAG bounds every surface, and
 - For new UI, use the latest Tailwind CSS.
 - Use `@apply` to share a class set wherever several elements repeat it, keeping classes concise, shared, and consistent.
 - Reuse the established UI framework and its components before building your own.
-- Use open-source libraries for icons, fonts, and rendering such as markdown, and write your own only when no library fits.
+- Use open-source libraries for icons, fonts, and content rendering, and write your own only when no library fits.
 - Keep the design simple, elegant, and consistent with the user's related projects.
 
 ## Design baseline
@@ -60,22 +60,22 @@ Precedence:
 
 ### Typography
 
-- Set body leading at 1.3 to 1.5 and never below 1.2, and build the layout to survive user overrides of 1.5 line-height, 2em paragraph spacing, 0.12em letter spacing, and 0.16em word spacing.
+- Set body leading at 1.3 to 1.5 (with a hard floor of 1.2), and build the layout to survive user overrides of 1.5 line-height, 2em paragraph spacing, 0.12em letter spacing, and 0.16em word spacing.
 - Fill the available width up to 90 characters, so the eye travels a comfortable distance without losing its place.
 - Use at most two typefaces with fixed roles and keep decorative faces out of body copy, so the typefaces reinforce the hierarchy.
 - Leave no short word alone on the last line of a paragraph or heading, since a lone word reads as a mistake and weakens the line.
-- Use sentence case for body text, headings, and most labels. All caps is acceptable for short labels and captions when the text is tracked and the label is genuinely short. Never set a paragraph or a multi-line heading in caps, since caps remove the word shapes that aid recognition. Apply caps with `text-transform: uppercase` so the underlying text keeps its case.
+- Use sentence case for body text, headings, and most labels, since all caps remove the word shapes that aid recognition. Reserve all caps for genuinely short, tracked labels and captions, applied with `text-transform: uppercase` so the underlying text keeps its case.
 
 ### Color
 
-- Set text contrast to at least 4.5:1 and large text to at least 3:1, where large means 18pt (about 24px) or 14pt bold (about 18.5px), and never round a computed 4.499:1 up to a pass, because low-contrast text disappears for low-vision users.
+- Set text contrast to at least 4.5:1 (strict, without rounding 4.499:1 up) and large text to at least 3:1, where large means 18pt (about 24px) or 14pt bold (about 18.5px), because low-contrast text disappears for low-vision users.
 - Keep component boundaries, states, meaningful graphics, and focus indicators at 3:1 contrast or better against adjacent colors, so the control and its state remain visible.
 - Never use color as the only cue. Pair it with text, an icon, a shape, or a pattern, so the meaning survives color blindness.
-- Define color as role tokens such as `primary`, `on-primary`, `surface`, `container`, and `outline`, build light and dark themes from the same roles, follow the OS setting for dark mode, and keep light mode the default for a general audience, so contrast pairs stay coherent and dark mode remains a choice.
+- Define color as semantic role tokens, build light and dark themes from the same roles, follow the OS setting for dark mode, and keep light mode the default for a general audience, so contrast pairs stay coherent and dark mode remains a choice.
 
 ### Data display
 
-- Use a table when the task compares values across rows and columns, so the table supports comparison. Put a human-friendly name in the first column. Never show an internal ID there.
+- Use a table when the task compares values across rows and columns, and put a human-friendly name in the first column, moving any internal ID to a secondary column or omitting it.
 - Right-align numeric columns, use tabular figures, put units in the header, and give the table a caption and scoped headers, so values line up and the table is navigable.
 - Choose the chart from the message: a line for change over time, a bar for comparison and share, a scatter for correlation, and a histogram for distribution, so the form makes the statement the chart must make.
 - Maximize data-ink by removing gridlines, background fills, 3D effects, and decoration, so nothing competes with the data.
@@ -83,7 +83,7 @@ Precedence:
 
 ### Forms and feedback
 
-- Use a single-column form with one question per row, letting only short related fields such as city, state, and postal code share a row, so the vertical reading flow holds.
+- Use a single-column form with one question per row, letting only short related fields share a row, so the vertical reading flow holds.
 - Give every input a persistent visible label above the field, reserve placeholders for hints, validate on submit, accept flexible formats, and preserve the user's input, so the field stays identifiable and slow typists are not penalized.
 - Name the field in each error message, explain how to fix it, and place an error summary at the top that links to each offending field, so users can find and fix errors without re-entering data.
 - Match feedback to the delay, so users know the system is working: use no special feedback under 1s, a busy indicator over 1s, and a progress indicator with a time estimate over 10s, using skeletons for container loads and inline spinners for actions.

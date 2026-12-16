@@ -38,7 +38,17 @@ user-invocable: false
 
 - **Interpolation**: prefer native `$"...($value)..."` to concatenating text and values, and use multiline strings for multiline text. Escape literal parentheses as `\(` and `\)` in double-quoted interpolations.
 
-- **Multiline strings**: align the opening quote, content, and closing quote at the same column, then place `| str dedent` from `std-rfc/str` on the next line and any enclosing parenthesis on its own line.
+- **Multiline strings**: strip shared indentation with `std-rfc/str`'s `str dedent`, aligning the opening quote, content, and closing quote at the same column with `| str dedent` and any closing parenthesis on their own lines:
+
+  ```nu
+  let msg = (
+    "
+    first line
+      indented line
+    "
+    | str dedent
+  )
+  ```
 
 ### Paths
 
@@ -86,8 +96,15 @@ These traps assume the Nushell Book's [Thinking in Nu](https://www.nushell.sh/bo
 #### Arguments
 
 - **Forwarding arguments needs `def --wrapped`.** A plain `def` parses flags in `...args` itself. `--wrapped` also passes `--help` through as an argument, so a command whose operands may start with `-` keeps a plain `def` and its callers pass `--`.
-- **`nu <script> <args>` re-parses the arguments as source text.** Nushell rebuilds the `main` call from the arguments, quoting one only when it holds whitespace or a special character such as `;` or starts with `$`, so an untyped `main` parameter receives `8` as an int. Three shapes stay code on the pinned Nushell ([nushell/nushell#19484](https://github.com/nushell/nushell/issues/19484)): the name part of a `--` argument before any `=`, even after a positional (`'--x;print INJECTED'` prints `INJECTED` when `main` accepts `--x` or the argument follows `--`), a bare redirection token (`'o>' out.txt` sends `main`'s output to `out.txt`, truncating it even when `main` only prints), and an argument starting with `...$` (`'...$env.PATH'` spreads `PATH` into the arguments). Never pass an untrusted string as a script argument. Pass it through stdin, an environment variable, or a file, or check it against an allowlist pattern first.
+
+- **`nu <script> <args>` re-parses arguments as source text.** Pass untrusted strings through stdin, an environment variable, or a file, or validate them against an allowlist pattern first. Nushell rebuilds the `main` call from the arguments, quoting one only when it holds whitespace, starts with `$`, or contains a special character like `;`, so an untyped `main` parameter receives `8` as an int and three shapes stay code on the pinned Nushell ([nushell/nushell#19484](https://github.com/nushell/nushell/issues/19484)):
+
+  - The name part of a `--` argument before any `=`, even after a positional: `'--x;print INJECTED'` prints `INJECTED` when `main` accepts `--x` or the argument follows `--`.
+  - A bare redirection token: `'o>' out.txt` sends `main`'s output to `out.txt`, truncating it even when `main` only prints.
+  - An argument starting with `...$`: `'...$env.PATH'` spreads `PATH` into the arguments.
+
 - **Wrapper-supplied options remain overridable.** `makeWrapper --add-flag` values precede caller arguments, and Nushell accepts later overrides, including `--switch=false`. Values that a documented constraint makes immutable belong in `makeWrapper --set` environment variables.
+
 - **A flag on `def main` does not reach `def "main <sub>"`.** `script sub --flag` fails with an unknown flag, and `script --flag sub` passes `sub` to `main` as a positional, so declare a shared flag on each subcommand.
 
 ### External commands

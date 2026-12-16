@@ -30,7 +30,7 @@ cspell trace --ignore-case --only-found <word>
 
 Trace searches dictionaries without reproducing filename overrides or identifier splitting, so also check the actual file. Confirm the summary reports a nonzero count of checked files.
 
-Running inside a worktree under a gitignored directory can make `"useGitignore": true` silently check zero files, even when explicit filenames exit 0. Setting `"useGitignore": false` is safe only when every caller supplies a tracked-file inventory, while callers that accept untracked files still need ignore filtering. Verify dictionary and filter edits with `cspell lint` across representative tracked and ignored paths, confirming the expected exclusions and a nonzero checked-file count for tracked inputs.
+Running inside a worktree under a gitignored directory can make `"useGitignore": true` silently check zero files, even when explicit filenames exit 0. Set `"useGitignore": false` only when every caller passes a tracked-file inventory, since callers accepting untracked files still need ignore filtering. Verify dictionary and filter edits with `cspell lint` across representative tracked and ignored paths, confirming expected exclusions and a nonzero checked-file count for tracked inputs.
 
 Then classify the token:
 
@@ -51,7 +51,11 @@ If the classification stays uncertain and affects the result, keep the token's b
 
 ### Accepted words
 
-Put verified vocabulary, such as standard command names, library names, and technical terms, in the existing accepted-word dictionary, usually `.cspell/words.txt`. Keep each entry in its canonical capitalization, so proper nouns, acronyms, and project names retain the form their owners use, such as `ListenBrainz` and `BEMANI`, while common terms and command or library names stay lowercase. Keep one entry per line, sorted alphabetically without regard to case, and retain the canonically capitalized entry for case-equivalent duplicates within the edited group, since the normal case-insensitive configuration matches that entry in any casing. Preserve a project's explicit case-sensitive requirements, and never rewrite source names to match dictionary casing.
+Put verified vocabulary in the existing accepted-word dictionary (usually `.cspell/words.txt`):
+
+- **Capitalization**: Keep each entry in its canonical capitalization (`ListenBrainz`, `BEMANI`) while keeping common terms, command names, and library names lowercase.
+- **Sorting and deduplication**: Keep one entry per line, sorted alphabetically without regard to case. For case-equivalent duplicates within the edited group, retain the canonically capitalized entry, since case-insensitive matching accepts it in any casing.
+- **Case sensitivity**: Preserve a project's explicit case-sensitive requirements, and never rewrite source names to match dictionary casing.
 
 For a verified underscore-joined identifier, add its accepted component words, never the joined identifier. Keep the **Known typos** rule as the exception for a preserved misspelling.
 

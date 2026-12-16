@@ -44,7 +44,7 @@ tmux supplies Workmux's terminal backend.
 
 ## Commits
 
-- Commit each logical chunk before moving on, once its fast checks such as pre-commit hooks pass. Push it to the task's PR / MR right away so the user can review and steer early, and run slow checks such as Nix host builds in parallel, fixing any failure in a follow-up commit before asking for merge approval.
+- Commit each logical chunk before moving on once its fast local checks pass. Push it to the task's PR / MR right away so the user can review and steer early, and run slow builds or integration checks in parallel, fixing any failure in a follow-up commit before asking for merge approval.
 - Verify the current branch and inspect the diff, then stage only the intended files or hunks.
 - Before discarding a lockfile that a tool regenerated, check whether it corrects a stale lock, as `uv lock --check` reports. Keep a correction, publishing it separately when it falls outside the task.
 - Use `type(scope): description` in the imperative mood, with one logical change per commit. Types are `feat`, `fix`, `refactor`, `docs`, `test`, `ci`, `chore`, `style`, and `perf`. Infer the scope and granularity from comparable commits.
@@ -59,7 +59,7 @@ tmux supplies Workmux's terminal backend.
 - Locate the effective template before drafting the body: the repository's `.github/`, `docs/`, or root (`pull_request_template.md`, or a `PULL_REQUEST_TEMPLATE/` directory), GitLab's `.gitlab/merge_request_templates/`, then the owner's public `.github` repository on GitHub. `gh pr create --body` and `--body-file` never apply a template, so copy its sections and fill them in.
 - Infer assignees from comparable requests, checking the authenticated identity when the convention is self-assignment.
 - Match labels to established usage and the available labels' descriptions. Commit types can inform the choice without implying a fixed label mapping.
-- If metadata remains ambiguous, choose the closest established match, record the choice, and ask the user to confirm it in the next report. Never invent a rule or silently omit metadata.
+- If metadata remains ambiguous, pick the closest established match, record the choice, and ask the user to confirm it in the next report, without inventing conventions or silently omitting fields.
 - Keep each request focused on one purpose. Put unrelated changes, including dependency or lockfile churn, in separate requests, and fix every occurrence of the same problem within a repository in one request.
 
 ### Description
@@ -67,10 +67,10 @@ tmux supplies Workmux's terminal backend.
 Write within the repository's structure for reviewers who have not seen the conversation, without repeating a point across its sections.
 
 - Open with the concrete problem or goal and the resulting behavior.
-- Give reviewers what they need to assess the change, such as rationale, tradeoffs, measurements, or migration steps.
+- Give reviewers the rationale, tradeoffs, measurements, or migration steps they need to assess the change.
 - Report each check you ran on the final head with its result, distinguishing verified behavior from untested limits. Give only the output a reviewer needs to trust it, without commit SHAs or incidental store paths and hashes.
 - Place issue and request links in a dedicated `## Related` section at the end of the body, with one bullet per link (`- Closes #<n>`, `- Refs #<n>`).
-- Update the description without asking whenever later pushes, including review fixes, change what it should say, without widening the scope of a merge approval already given. Omit implementation history, such as commit inventories, rebase proofs, and abandoned approaches, unless it explains a current tradeoff, and omit boilerplate sections, generated-by attributions, and emojis unless requested.
+- Update the description without asking whenever later pushes, including review fixes, change what it should say, without widening the scope of a merge approval already given. Omit commit inventories, rebase proofs, abandoned approaches, boilerplate sections, generated-by attributions, and emojis unless a current tradeoff or explicit request requires them.
 - Keep local-only paths and internal information, including internal URLs and plain-text references, out of commits and descriptions.
 
 When no repository template overrides the structure, use this layout (omitting `## Related` when there are no linked issues or requests):
@@ -95,15 +95,15 @@ When no repository template overrides the structure, use this layout (omitting `
 #### Pushing and rebasing
 
 - Before pushing, verify the base branch, diff, and commit count.
-- Rebase task branches onto the current target branch whenever integrating upstream changes. Never merge the target branch into a task branch or use an Update branch action.
+- Rebase task branches onto the current target branch whenever integrating upstream changes, rather than merging the target branch or using a forge Update branch action.
 - Coordinate exclusive ownership before rewriting a shared or bot-managed branch. Until ownership is established, publish fixes as new commits and use `git revert` for pushed changes.
-- Before rebasing a published branch, verify that the observed remote head is an ancestor of the local tip, and push the rebased history with `--force-with-lease=refs/heads/<branch>:<observed-remote-head>`. If the lease fails, inspect and integrate remote changes before retrying. Never use a blind force push.
+- Before rewriting a published branch (rebasing, amending, or resetting), verify that the observed remote head is an ancestor of the local tip, and push the rewritten history with `--force-with-lease=refs/heads/<branch>:<observed-remote-head>`. If the lease fails, inspect and integrate remote changes before retrying. Never use a blind force push.
 - After pushing `HEAD:refs/heads/<branch>` from a detached worktree, synchronize the owned local branch to the published head, fast-forwarding when possible. For a non-fast-forward rebase, verify that no other worktree or agent owns the branch, then run `git update-ref refs/heads/<branch> <published-head> <pre-rebase-local-head>`. If the expected old tip changed or another worktree owns the branch, coordinate with its owner before updating it.
 
 #### Creating and updating requests
 
 - A request for a draft PR / MR authorizes publishing it as a draft.
-- Compare the complete title and body with the repository's conventions and fix any difference before creating or updating a request, passing multiline bodies through a file or structured argument such as `gh pr create --body-file <file>`.
+- Compare the complete title and body with the repository's conventions and fix any difference before creating or updating a request. Pass multiline bodies through a file or structured argument (using `--body-file <file>` with `gh`).
 - Set assignees and labels when creating a request. If no existing label fits, create one that follows the repository's label scheme.
 - Use `#N` for issues and GitHub PRs in the same repository, and `!N` for GitLab MRs.
 - Read back each created or updated request, verifying its title, body, base, diff, assignees, and labels, and fix anything lost before reporting completion.
@@ -123,24 +123,34 @@ When no repository template overrides the structure, use this layout (omitting `
 
 ### Merging
 
-1. Confirm that the remote head equals the final head SHA, which is the approved head when no work was pending, and that the forge reports the branch as mergeable there. If the two heads differ, run `git range-diff <target>..<approved-head> <target>..<final-head>` and check each new or changed commit against the approved scope. A commit is out of scope if it touches paths outside `git diff --name-only <target>...<approved-head>` or adds behavior that none of the quoted title, description, findings, fixes, or follow-ups covers, and a commit presented as a review fix must match a quoted finding. Stop and report on a head mismatch or an out-of-scope commit.
+1. Verify the head and scope before waiting on CI:
+
+   - **Head match**: Confirm that the remote head equals the final head SHA (the approved head when no work was pending) and that the forge reports the branch as mergeable there.
+   - **Range-diff check**: When the approved and final heads differ, run `git range-diff <target>..<approved-head> <target>..<final-head>` and check each new or changed commit against the approved scope. A commit is out of scope if it adds behavior that none of the quoted title, description, findings, fixes, or follow-ups covers, or touches paths outside `git diff --name-only <target>...<approved-head>` (except a new test or helper file required by a quoted finding). A commit presented as a review fix must match a quoted finding.
+   - **Stop condition**: Stop and report on a head mismatch or an out-of-scope commit.
+
 2. Wait for CI to pass on that head. On GitHub, first wait (bounded) until `gh pr view <n> --json headRefOid,statusCheckRollup` shows that head with at least one check, because right after a push or branch update `gh pr checks` fails with `no checks reported` until GitHub registers the new head's checks.
-3. On GitHub, next wait for `gh pr checks <n> --watch --interval 60 --fail-fast`, then (bounded) for `gh pr view <n> --json mergeStateStatus` to read `CLEAN`, because some required checks, such as Codecov, are created only after the others finish.
+
+3. On GitHub, next wait for `gh pr checks <n> --watch --interval 60 --fail-fast`, then (bounded) for `gh pr view <n> --json mergeStateStatus` to read `CLEAN`, because some required checks are created only after earlier checks finish.
+
 4. If `mergeStateStatus` reads `BEHIND`, refresh the target branch and rebase the request branch onto it, following the ownership and push safeguards in [Publication](#publication). Repeat steps 2 and 3 on the new head.
-5. Merge with the repository's merge method at that head, such as `gh pr merge <n> --squash --match-head-commit <sha>`. Never pass `--auto`, and pass `--admin` only where the repository documents it.
+
+5. Merge with the repository's merge method pinned to that head, passing `--match-head-commit <sha>` on GitHub (`gh pr merge <n> --squash --match-head-commit <sha>`). Never pass `--auto`, and pass `--admin` only where the repository documents it.
+
 6. After the merge, verify the remote state and confirm CI passes on the target branch, using `gh run watch <run-id> --interval 60 --exit-status` on GitHub. For GitHub squash merges, keep GitHub's default commit message. Report a merge queued by GitLab's default auto-merge as pending until it lands.
+
 7. For each issue linked by `Closes #N` or `Refs #N`, verify which acceptance criteria the merged change satisfies. Mark newly satisfied items `- [x]` in the issue body and leave unmet items unchecked.
 
 ## Conflict resolution
 
-Read the upstream PR / MR or commit message and the surrounding code to learn each side's intent, integrate both so each purpose survives without duplication or contradiction, keep local ordering conventions such as sorted lists and section order, then rerun the checks covering the conflicting files.
+Read the upstream PR / MR or commit message and the surrounding code to learn each side's intent, integrate both so each purpose survives without duplication or contradiction, preserve local ordering conventions, then rerun the checks covering the conflicting files.
 
 ## Issues
 
 - **Title**: Follow explicit user and repository rules, then derive the title from the repository's actual issue conventions and comparable human-authored examples. Use the commit `type(scope):` pattern only when those conventions establish it for issues.
 - **Description**: The current specification, covering the goal, acceptance criteria, decisions and scope, dependencies, and findings that shape the work. Edit it in place, marking criteria as they are met, so it shows the current state on its own.
-- **Comments**: Only events watchers need, such as why an issue closes without a linked PR / MR or reopens, questions or discussion that need a reply, and brief pointers to material scope changes in the description. Skip progress updates and anything a linked PR / MR already shows.
-- **Working notes**: Execution details, such as agent assignments, worktrees, in-flight branches, and private context, stay in the session or a gitignored plans directory.
+- **Comments**: Post only events watchers need: why an issue closes without a linked PR / MR or reopens, questions or discussion that need a reply, and brief pointers to material scope changes in the description. Skip progress updates and anything a linked PR / MR already shows.
+- **Working notes**: Keep execution details (agent assignments, worktrees, in-flight branches, and private context) in the session or a gitignored plans directory.
 - **Existing comments**: Fold a decision or finding that belongs in the spec into the description, and delete the comment only once the description covers everything it says.
 
 Pass an edited body through a file or structured argument, then read the issue back.
@@ -151,5 +161,5 @@ When work finishes, clean up within the authorization above, and include the cle
 
 - Use the `clean-gone` skill to remove finished local branches and worktrees.
 - Delete a remote branch only when explicitly requested.
-- Delete completed plans and working notes from the plans directory, such as a gitignored `.agents/plans/`. Rewrite stale notes to show only the current state and remaining work.
-- Each agent removes the scratch copies and build directories it created, such as `git archive` exports and their `CARGO_TARGET_DIR`s under `/tmp`, and names in its report anything it leaves for someone else.
+- Delete completed plans and working notes from the gitignored plans directory (`.agents/plans/`). Rewrite stale notes to show only the current state and remaining work.
+- Each agent removes the scratch copies and temporary build directories it created under `/tmp` or `$TMPDIR`, and names in its report anything it leaves for someone else.

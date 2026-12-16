@@ -15,7 +15,7 @@ Find every issue a careful maintainer would want fixed, and support each finding
 
 Infer the target from the request and conversation. Ask only if it remains ambiguous:
 
-- **Nothing named**: Review the work at the center of the conversation, such as a PR / MR or changes it just produced. Otherwise, review the current branch's open PR / MR or, if there is none, the entire repository at the checked-out revision, including uncommitted and untracked files.
+- **Nothing named**: Review the work at the center of the conversation (an active PR / MR or recent changes). Otherwise, review the current branch's open PR / MR or, if there is none, the entire repository at the checked-out revision, including uncommitted and untracked files.
 - **PR / MR number or URL**: Review its metadata and diff using `gh pr view` / `gh pr diff` or `glab mr view` / `glab mr diff`, including the source and target repositories, branches, and head commit.
 - **Branch**: Review its open PR / MR, if one exists. Otherwise, compare it with the intended remote's default branch, identified from branch tracking and repository configuration without assuming `origin`.
 - **All open PRs / MRs**: Review each one separately.
@@ -29,7 +29,7 @@ Apply the global instructions, the repository's `AGENTS.md` / `CLAUDE.md` files,
 
 ## Review each dimension
 
-Cover every dimension below in every review, even when a brief names only some of them. Scrutinize conventions, simplicity, layout, and comments more closely than correctness.
+Cover every dimension below in every review, even when a brief names only some of them. Do not stop at correctness. Scrutinize conventions, simplicity, layout, and comments just as closely.
 
 A whole-repository review covers existing code and design, so challenge choices that a better design could replace. A diff review also covers the code around the change: read each touched file in full, review its callers, siblings, and touched modules for defects, and propose more concise or elegant designs there even when one takes a large refactor. Trace every changed contract through its callers, tests, configuration, and documentation. For DRY, consistency, and integration checks, include sibling repositories the project integrates with, such as downstream consumers checked out nearby.
 
@@ -57,7 +57,11 @@ Then reread the target from these perspectives:
 
 ## Fan out and verify
 
-Review a small target in one pass. For a whole repository, a large diff, or several PRs, delegate target slices to parallel `reviewer` agents when those custom roles are available, or equivalent read-only subagents, which load this skill themselves, splitting large diffs by file locality while keeping tests with their implementation, then merge their findings, check duplication and consistency across slices, and remove duplicate findings. Add a `usability-reviewer` when available, or an equivalent read-only subagent, for user-facing surfaces such as CLI help, error messages, and documentation, then map its categories to severity levels when aggregating findings.
+Review a small target in one pass. For a whole repository, a large diff, or several PRs, fan out to parallel read-only reviewers:
+
+- Delegate target slices to `reviewer` agents (or equivalent read-only subagents), which load this skill themselves. Split large diffs by file locality while keeping tests with their implementation.
+- Add a `usability-reviewer` (or equivalent read-only subagent) for user-facing surfaces (CLI help, error messages, and documentation), mapping its categories to severity levels when aggregating.
+- Merge slice reports, check duplication and consistency across slices, and remove duplicate findings.
 
 Keep reviewer briefs blinded to the author's implementation brief, checklist, and rule interpretations: pass only the target, revision or diff range, and verification command results so the reviewer judges the code from first principles. When an explicit design or plan conformance check is requested, pass only the design document separately. Reviewer roles may lack a shell, so run coverage, builds, and other commands yourself.
 
@@ -65,13 +69,19 @@ A delegated reviewer edits no files and runs no mutating commands. When its targ
 
 In Fix mode, and in a re-review the user asks for, cover the whole changed construct and its surroundings again.
 
-Verify each candidate finding before reporting it. Reproduce its trigger or trace it to quoted lines, check guards and callers that could invalidate it, and confirm platform behavior from documentation or source. Mark it **confirmed** if you demonstrate the trigger, or **plausible** if it depends on a realistic state you cannot fully construct. Drop it if the code provably prevents the trigger. An impact claim about other code must name that code, and a convention finding must quote both the rule and the violating line. Once findings are verified, make a fresh pass for defects the list missed, such as moved code that lost a guard, a flipped default, or setup without matching teardown.
+Verify each candidate finding before reporting it:
+
+- Reproduce its trigger or trace it to quoted lines, check guards and callers that could invalidate it, and confirm platform behavior from documentation or source.
+- Mark it **confirmed** if you demonstrate the trigger, or **plausible** if it depends on a realistic state you cannot fully construct. Drop it if the code provably prevents the trigger.
+- Name any other code an impact claim relies on, and quote both the rule and the violating line for a convention finding.
+
+Once findings are verified, make a fresh pass for defects the list missed: moved code that lost a guard, a flipped default, or setup without matching teardown.
 
 These are not findings:
 
 - Issues reported by the project's formatter, linter, or type checker.
-- The contents of generated, vendored, lock, and minified files beyond what their changes imply, such as a dependency downgrade.
-- Patterns whose documented rationale in code, commits, or the PR discussion still applies, such as generated-file ignores or deliberate license exceptions. A stated reason does not exempt a workaround whose root cause can be fixed.
+- The contents of generated, vendored, lock, and minified files beyond implications of their diff like a dependency downgrade.
+- Patterns whose documented rationale in code, commits, or the PR discussion still applies. A stated reason does not exempt a workaround whose root cause can be fixed.
 - Findings that an open issue or PR / MR already tracks.
 - Security issues with no reachable untrusted input.
 - Personal preferences without a documented convention or established pattern behind them.
@@ -89,12 +99,12 @@ Each finding needs a `file:line` reference, the triggering condition, the result
 ## Choose the mode
 
 - **Review (default)**: Report findings without editing files, committing, or posting comments. Post PR / MR comments only when asked.
-- **Fix**: Resolve every verified finding in the same round, including Suggestions and pre-existing issues, such as those in the code around a diff. Do not defer any to follow-up PRs or TODOs. Fix findings specific to a PR on its branch, and put pre-existing issues and repository-review fixes in scoped PRs / MRs. Resolve design questions from first principles and record each decision with its rationale in the PR / MR description. Rerun checks and re-review until no findings remain, then commit and publish through `git-workflow`.
+- **Fix**: Resolve every verified finding in the same round, including Suggestions and pre-existing issues around a diff, without deferring any to follow-up PRs or TODOs. Fix findings specific to a PR on its branch, and put pre-existing issues and repository-review fixes in scoped PRs / MRs. Resolve design questions from first principles and record each decision with its rationale in the PR / MR description. Rerun checks and re-review until no findings remain, then commit and publish through `git-workflow`.
 - **Merge**: Once no findings remain, merge each reviewed PR / MR through `git-workflow`, which hands the merge to the `operator` agent when one is available, quoting the user's review-and-merge request verbatim as the approval. Then update pins or submodules that track the merged commit, and clean up as the `git-workflow` skill's Cleanup section describes.
 
 ## Report
 
-For the top-level review, use the client's findings-report tool when available, such as Claude Code's `ReportFindings`. Otherwise, start with the reviewed revision and scope, a merge-readiness verdict, and finding counts by severity. Then list findings by severity and impact, grouping pre-existing issues separately. When the report would otherwise be long, summarize Suggestions as a count with one-line bullets.
+For the top-level review, use the client's findings-report tool when available (`ReportFindings` in Claude Code). Otherwise, start with the reviewed revision and scope, a merge-readiness verdict, and finding counts by severity. Then list findings by severity and impact, grouping pre-existing issues separately. When the report would otherwise be long, summarize Suggestions as a count with one-line bullets.
 
 Write each finding as one short, matter-of-fact paragraph. State the triggering scenario first so the author can grasp the issue at a glance, and quote no more than three lines of code. Anchor any posted inline comment to the shortest diff range that shows the problem.
 

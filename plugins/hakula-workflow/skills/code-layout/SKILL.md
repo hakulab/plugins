@@ -19,12 +19,29 @@ A code move preserves behavior while making any needed layout and ordering fixes
 ## Line breaks
 
 - Wrap code and comments at the project's line limit for the language, counting the indent. Hand-wrap comments because formatters rarely reflow them, and rewrap moved comments toward that limit at their new indent depth. Keep existing breaks between complete sentences when the lines fit and reflowing would save no lines. Keep a one-line string literal and any table row holding one unbroken at any length.
+
 - Keep each table row on one line.
-- When an external call or argument list has two or more options (bare flags included), keep the command, subcommands, and positionals on the first line, and put each option with its value on its own line one level deeper in the order its parser requires. A mode-selecting flag like `install -d` stays with the command like a subcommand, and a clustered bundle such as `tar -czf` stays whole. Options that the parser requires before a subcommand nest under the command, followed by the subcommand line. Keep a call with at most one option, and a builtin's switches, on one line.
-- A wrapped command starts a deeper line, with its own options nested under it.
-- Split an argument expression joined by operators the way you split options, keeping each parenthesized group, and each negation with its test, together.
-- In a split call, put each redirection on its own line after the last option, and put a trailing `|| ...` or `&& ...` on its own line starting with the operator, like the next stage of a pipeline. Keep both inline in a one-line call, and keep order-dependent redirections together.
+
+- For an external call or argument list with two or more options (bare flags included), keep the command, subcommands, and positionals on the first line and put each option with its value on its own indented line in parser order. Keep a mode-selecting flag (`install -d`) with the command, keep a clustered bundle (`tar -czf`) whole, and nest pre-subcommand options under the command before the subcommand line. Keep a call with at most one option, and a builtin's switches, on one line.
+
+- Start a wrapped command on a deeper line with its own options nested under it.
+
+- Split an operator-joined argument expression the same way, keeping each parenthesized group and each negation with its test together.
+
+- In a split call, put each redirection on its own line after the last option (keeping order-dependent redirections together) and put a trailing `&&` or `||` on its own line starting with the operator, like a pipeline stage. Keep both inline in a one-line call:
+
+  ```bash
+  git \
+    -C "$repo" \
+    log main..HEAD \
+      --stat \
+      --no-merges \
+    > "$out" \
+    && wc -l "$out"
+  ```
+
 - Give a data pipeline one stage per line, keeping a short accessor chain whole.
+
 - Put each branch of a multi-branch construct on its own lines, except a short two-way choice between plain values that reads as a ternary and fits entirely inline.
 
 ## Blank lines and order
