@@ -2,8 +2,8 @@
 name: ast-grep
 description: >-
   Search and rewrite code by syntax tree with the ast-grep CLI. Use when a match depends on code
-  structure, such as call shapes, arguments, or nesting, that text search would over- or
-  under-match, or when one mechanical change spans many files.
+  structure (call shapes, arguments, or nesting) that text search would over- or under-match, or
+  when one mechanical change spans many files.
 compatibility: Requires the ast-grep CLI
 ---
 
@@ -22,7 +22,7 @@ nix shell nixpkgs#ast-grep nixpkgs#jq
 ## Choose a tool
 
 - `rg` for identifiers, literals, comments, configuration, prose, and file types ast-grep cannot parse. It is faster and easier to scan.
-- ast-grep for syntax questions, such as every call of `foo` with two arguments, `await` inside a loop, or a pattern that formatting splits across lines.
+- ast-grep for syntax questions: calls of `foo` with two arguments, `await` inside a loop, or patterns that formatting splits across lines.
 - The editor tool for a few edits or edits that each need judgment, and an ast-grep rewrite for one uniform change across many sites.
 
 ## Search
@@ -41,7 +41,7 @@ ast-grep run -p 'foo($$$ARGS)' -l ts --json=stream . | jq -r '"\(.file):\(.range
 
 ## Rule files
 
-Use a YAML rule when a pattern alone cannot express the query, keeping scratch rules outside the repository, for example in a `mktemp -d` directory.
+Use a YAML rule when a pattern alone cannot express the query, keeping scratch rules outside the repository in a `mktemp -d` directory.
 
 ```yaml
 id: await-in-for
@@ -63,8 +63,16 @@ ast-grep scan --rule "$rule_dir/await-in-for.yml" src/
 ```
 
 - Combine conditions with `all`, `any`, and `not`. Relational keys (`inside`, `has`, `precedes`, `follows`) inspect only the adjacent node by default. `stopBy: end` searches every ancestor, descendant, or sibling in that direction, and a `stopBy` rule stops at the first node it matches, as the example does at a function boundary so an `await` in a callback, function, or method defined inside the loop is not reported.
-- Match a fragment that does not parse alone, such as an object key, with `pattern: { context: '({ timeout: $V })', selector: pair }`.
-- Filter captures with `constraints`, for example `constraints: { NAME: { regex: '^use' } }`.
+
+- Use `context` and `selector` to match a fragment that does not parse alone (like an object key), and `constraints` to filter captures:
+
+  ```yaml
+  rule:
+    pattern: { context: '({ timeout: $V })', selector: pair }
+  constraints:
+    V: { regex: '^[0-9]+$' }
+  ```
+
 - `ast-grep scan` without `--rule` or `--inline-rules` needs an `sgconfig.yml` project and otherwise exits 3.
 
 ## Rewrite
@@ -85,4 +93,4 @@ Shell rewrites bypass the editor tools' hooks, including auto-formatting and com
 
 5. Review `git diff` for the rewritten files, then run the project's formatters, linters, and tests on them, since ast-grep does not reformat its output.
 
-Keep each rewrite to one logical change, with separate runs and previews for unrelated transformations. For changes that need type or reference information, such as renaming a symbol with overloads or shadowing, prefer the language server or the language's refactoring tool.
+Keep each rewrite to one logical change, with separate runs and previews for unrelated transformations. For changes that need type or reference information (renaming a symbol with overloads or shadowing), use the language server or the language's refactoring tool.

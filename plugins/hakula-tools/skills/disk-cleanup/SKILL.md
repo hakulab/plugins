@@ -28,15 +28,15 @@ If the numbers don't add up, investigate further, starting with `du -xh -d 1 ~ |
 
 Before deleting anything, sort every large item into a group:
 
-- **Safe**: Regenerable output that nothing is using, such as stale build targets, package-manager caches, unused Docker images, dead store paths, and `/tmp` entries from finished work.
-- **Needs the user's decision**: Anything whose loss the user would notice or that requires privileges you don't have, including personal app data such as VMs, chat app media, and game libraries, APFS local snapshots, dirty or unmerged worktrees, and anything you can't attribute to a known tool.
-- **Keep**: Anything modified recently, anything a live process holds open or uses as its working directory, sockets, and runtime dirs such as `tmux-*` and `claude-*`.
+- **Safe**: Unused regenerable output: stale build targets, package-manager caches, unused Docker images, dead store paths, and `/tmp` entries from finished work.
+- **Needs the user's decision**: Anything whose loss the user would notice or that requires privileges you don't have: VMs, chat app media, game libraries, other personal app data, APFS local snapshots, dirty or unmerged worktrees, and anything you can't attribute to a known tool.
+- **Keep**: Anything modified recently, anything a live process holds open or uses as its working directory, sockets, and live runtime directories (`tmux-*`, `claude-*`).
 
 Check whether a candidate is in use before treating it as safe. `find <path> \( -mtime -1 -o -ctime -1 \) -print -quit` prints a path if anything inside changed within the past day, while `lsof +D <path>` lists processes holding files open or using a directory inside it. Another agent may be using a worktree or scratch copy, so leave the candidate alone if its owner is unclear.
 
 ## Clean
 
-- **Build output**: Run `cargo clean` in the project or worktree that owns a `target/`. Remove a target dir outside any project, such as one in `/tmp`, directly.
+- **Build output**: Run `cargo clean` in the project or worktree that owns a `target/`. Remove standalone target dirs under `/tmp` or outside any project directly.
 - **Caches**: `uv cache clean`, `pnpm store prune`, `npm cache clean --force`, and `brew cleanup --prune=all`.
 - **Docker**: `docker image prune -a -f` removes images that no container uses. Leave volumes to the user because they hold data.
 - **Nix store**: `sudo nix-collect-garbage --delete-older-than 3d`, or `nh clean all --keep 5 --keep-since 3d` where `nh` is installed, deletes older system generations and collects their garbage while keeping recent rollbacks. It requires sudo, so give the command to the user. The user's own profile generations need the same `nix-collect-garbage` command run without sudo.
