@@ -43,7 +43,7 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
 
 - **Multiline text**: when the project uses `indoc`, use `indoc!` for literals, `formatdoc!` for formatted text, and `writedoc!` with a writer to keep the content indented with its code.
 
-- **Output lines**: keep each output line on one source line and start the opening quote on the `{` line (`{"\n` or `{r#"\n`). By default (including a trailing newline), put the closing quote and `}` together on one line at the outer base indent (`"}` or `"#}`). Put the closing quote at the end of the last content line and `}` on the next line at the outer base indent only when omitting the trailing newline is required. Never split a standalone closing quote and `}` onto separate lines, align `"` with the content, or put an opening or closing quote on its own indented line.
+- **Output lines**: keep each output line on one source line, starting the quote on the `{` line. Put the closing quote and `}` together at the outer base indent (`"}` or `"#}`) to include a trailing newline, or put the closing quote at the end of the last content line with `}` on the next line at the outer base indent to omit it:
 
   ```rust
   // Default: includes a trailing newline (`"}` or `"#}` together on the base-indented line)
@@ -52,7 +52,7 @@ Choose the narrowest visibility that serves supported callers. Use scoped visibi
       "second" line
   "#};
 
-  // Only when omitting the trailing newline is required
+  // Omit the trailing newline
   let without_newline = indoc! {"
       first line
       last line"
