@@ -5,8 +5,9 @@
 # ==================================================================================================
 # Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
 # Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
-# across plugins, and marketplace entries, `plugins/` directories, and `plugin.json` manifests
-# must agree on the same plugins with semantic versions.
+# across plugins, local marketplace entries, `plugins/` directories, and `plugin.json` manifests
+# must agree on the same plugins with semantic versions, and external entries must declare a URL
+# source.
 # ==================================================================================================
 
 # --------------------------------------------------------------------------------------------------
@@ -124,7 +125,23 @@ def skill-errors [skill: path]: nothing -> list<string> {
   | compact
 }
 
+def is-external [entry: record]: nothing -> bool {
+  $entry.source | describe | str starts-with "record"
+}
+
 def plugin-errors [root: path, entry: record]: nothing -> list<string> {
+  if (is-external $entry) {
+    let src = $entry.source
+    let valid = (
+      $src.source? == "url"
+      and ($src.url? | describe) == "string"
+      and ($src.url | str trim | is-not-empty)
+    )
+    if not $valid {
+      return [$"marketplace.json: ($entry.name) has invalid external source ($src | to nuon)"]
+    }
+    return []
+  }
   let source = $"./plugins/($entry.name)"
   let manifest = ($root | path join "plugins" $entry.name ".claude-plugin/plugin.json")
   if not ($manifest | path exists) {
@@ -155,7 +172,12 @@ def main [
   let entries = (open ($root | path join ".claude-plugin/marketplace.json")).plugins
   let plugin_dirs = (directories ($root | path join "plugins"))
   let plugins = ($plugin_dirs | path basename)
-  let named = ($entries | get name | sort)
+  let local_named = (
+    $entries
+    | where {|entry| not (is-external $entry) }
+    | get name
+    | sort
+  )
   let skill_dirs = ($plugin_dirs | each {|dir| $dir | path join "skills" })
   let skills = (
     $skill_dirs
@@ -166,8 +188,8 @@ def main [
 
   let errors = (
     [
-      (if $named != $plugins {
-        $"marketplace.json: entries ($named | to nuon) differ from plugins/ ($plugins | to nuon)"
+      (if $local_named != $plugins {
+        $"marketplace.json: local entries ($local_named | to nuon) differ from plugins/ ($plugins | to nuon)"
       })
       (
         $skill_dirs
