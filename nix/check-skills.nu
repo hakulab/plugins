@@ -5,9 +5,8 @@
 # ==================================================================================================
 # Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
 # Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
-# across plugins, local marketplace entries, `plugins/` directories, and `plugin.json` manifests
-# must agree on the same plugins with semantic versions, and external entries must declare a URL
-# source.
+# across plugins. Local marketplace entries, `plugins/` directories, and `plugin.json` manifests must
+# agree on the same plugins with semantic versions, and external entries must declare a URL source.
 # ==================================================================================================
 
 # --------------------------------------------------------------------------------------------------
@@ -71,6 +70,10 @@ def frontmatter [file: path]: nothing -> record {
   {meta: $meta}
 }
 
+def is-external [entry: record]: nothing -> bool {
+  $entry.source | describe | str starts-with "record"
+}
+
 # --------------------------------------------------------------------------------------------------
 # Checks
 # --------------------------------------------------------------------------------------------------
@@ -123,10 +126,6 @@ def skill-errors [skill: path]: nothing -> list<string> {
   ]
   | flatten
   | compact
-}
-
-def is-external [entry: record]: nothing -> bool {
-  $entry.source | describe | str starts-with "record"
 }
 
 def plugin-errors [root: path, entry: record]: nothing -> list<string> {
@@ -191,6 +190,14 @@ def main [
       (if $local_named != $plugins {
         $"marketplace.json: local entries ($local_named | to nuon) differ from plugins/ ($plugins | to nuon)"
       })
+      (
+        $entries
+        | get name
+        | group-by
+        | items {|name, group|
+          if ($group | length) > 1 { $"marketplace.json: duplicate plugin ($name)" }
+        }
+      )
       (
         $skill_dirs
         | where {|dir| not ($dir | path exists) }

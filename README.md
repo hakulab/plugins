@@ -71,7 +71,7 @@ omp plugin upgrade
 
 ### Nix
 
-The flake exports `lib.skills`, which maps each skill name to its directory with the tests and stubs left out. A Home Manager module can link every skill into a client's skills directory:
+The flake exports `lib.skills`, which maps each local skill name under `plugins/` to its directory with the tests and stubs left out. A Home Manager module can link those skills into a client's skills directory:
 
 ```nix
 plugins = {
