@@ -55,7 +55,7 @@ Put verified vocabulary in the existing accepted-word dictionary (usually `.cspe
 
 - **Capitalization**: Keep each entry in its canonical capitalization (`ListenBrainz`, `BEMANI`) while keeping common terms, command names, and library names lowercase.
 - **Sorting and deduplication**: Keep one entry per line, sorted alphabetically without regard to case. For case-equivalent duplicates within the edited group, retain the canonically capitalized entry, since case-insensitive matching accepts it in any casing.
-- **Case-sensitive overrides**: Preserve a project's explicit case-sensitive requirements, and never rewrite source names to match dictionary casing.
+- **Case sensitivity**: Preserve a project's explicit case-sensitive requirements, and never rewrite source names to match dictionary casing.
 
 For a verified underscore-joined identifier, add its accepted component words, never the joined identifier. Keep the **Known typos** rule as the exception for a preserved misspelling.
 

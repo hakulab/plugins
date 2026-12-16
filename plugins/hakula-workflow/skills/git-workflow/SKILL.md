@@ -95,9 +95,9 @@ When no repository template overrides the structure, use this layout (omitting `
 #### Pushing and rebasing
 
 - Before pushing, verify the base branch, diff, and commit count.
-- Rebase task branches onto the current target branch whenever integrating upstream changes, avoiding merge commits from the target branch and forge Update branch actions.
+- Rebase task branches onto the current target branch whenever integrating upstream changes, rather than merging the target branch or using a forge Update branch action.
 - Coordinate exclusive ownership before rewriting a shared or bot-managed branch. Until ownership is established, publish fixes as new commits and use `git revert` for pushed changes.
-- Before rebasing a published branch, verify that the observed remote head is an ancestor of the local tip, and push the rebased history with `--force-with-lease=refs/heads/<branch>:<observed-remote-head>`. If the lease fails, inspect and integrate remote changes before retrying.
+- Before rewriting a published branch (rebasing, amending, or resetting), verify that the observed remote head is an ancestor of the local tip, and push the rewritten history with `--force-with-lease=refs/heads/<branch>:<observed-remote-head>`. If the lease fails, inspect and integrate remote changes before retrying. Never use a blind force push.
 - After pushing `HEAD:refs/heads/<branch>` from a detached worktree, synchronize the owned local branch to the published head, fast-forwarding when possible. For a non-fast-forward rebase, verify that no other worktree or agent owns the branch, then run `git update-ref refs/heads/<branch> <published-head> <pre-rebase-local-head>`. If the expected old tip changed or another worktree owns the branch, coordinate with its owner before updating it.
 
 #### Creating and updating requests
@@ -162,4 +162,4 @@ When work finishes, clean up within the authorization above, and include the cle
 - Use the `clean-gone` skill to remove finished local branches and worktrees.
 - Delete a remote branch only when explicitly requested.
 - Delete completed plans and working notes from the gitignored plans directory (`.agents/plans/`). Rewrite stale notes to show only the current state and remaining work.
-- Each agent removes the scratch copies and temporary build directories it created under `/tmp` and names in its report anything it leaves for someone else.
+- Each agent removes the scratch copies and temporary build directories it created under `/tmp` or `$TMPDIR`, and names in its report anything it leaves for someone else.

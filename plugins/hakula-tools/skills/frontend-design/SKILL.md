@@ -17,7 +17,7 @@ Project conventions govern the stack and tooling. WCAG bounds every surface, and
 
 - Work inside the project's existing stack and idioms, so one screen never mixes styling systems.
 - For new UI, use the latest Tailwind CSS.
-- Extract a shared component when elements repeat a class set in JSX, Vue, or Svelte. In plain HTML or CSS templates where component extraction is not available, use `@apply` to keep repeated class sets concise and consistent.
+- Use `@apply` to share a class set wherever several elements repeat it, keeping classes concise, shared, and consistent.
 - Reuse the established UI framework and its components before building your own.
 - Use open-source libraries for icons, fonts, and content rendering, and write your own only when no library fits.
 - Keep the design simple, elegant, and consistent with the user's related projects.
