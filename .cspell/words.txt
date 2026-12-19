@@ -26,6 +26,7 @@ gnubin
 gridlines
 hakula
 hakulab
+heredocs
 indoc
 libexec
 lifecycles
@@ -46,6 +47,7 @@ pdfinfo
 pdfs
 pdftoppm
 pdftotext
+pipefail
 pkgs
 pmem
 Poppler
@@ -64,6 +66,8 @@ shellcheck
 shfmt
 slideuments
 subpaths
+subshell
+subshells
 substituters
 thiserror
 tmutil
