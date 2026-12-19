@@ -13,7 +13,7 @@ The `hakula-plugins` marketplace holds five plugins. Four live under `plugins/<p
 | Plugin             | Skills                                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | `hakula-workflow`  | `clean-gone`, `code-layout`, `git-workflow`, `release`, `review`                                       |
-| `hakula-languages` | `nix`, `nushell`, `rust`, `typescript`                                                                 |
+| `hakula-languages` | `nix`, `nushell`, `rust`, `shell`, `typescript`                                                        |
 | `hakula-tools`     | `ast-grep`, `browser-debugging`, `cspell`, `disk-cleanup`, `find-docs`, `frontend-design`, `read-pdfs` |
 | `hakula-agents`    | `acp-delegate`, `harness-repair`, `model-delegation`                                                   |
 | `agent-memory`     | `memory-dream`, `memory-migrate`                                                                       |

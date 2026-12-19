@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Shell'
+  short_description: 'Write, review, and debug POSIX shell, Bash, and Zsh scripts'
+  default_prompt: 'Use $shell to write, review, or debug these POSIX shell, Bash, or Zsh scripts.'

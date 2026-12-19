@@ -46,6 +46,7 @@ pdfinfo
 pdfs
 pdftoppm
 pdftotext
+pipefail
 pkgs
 pmem
 Poppler
@@ -64,6 +65,8 @@ shellcheck
 shfmt
 slideuments
 subpaths
+subshell
+subshells
 substituters
 thiserror
 tmutil
