@@ -26,7 +26,6 @@ gnubin
 gridlines
 hakula
 hakulab
-heredocs
 indoc
 libexec
 lifecycles
