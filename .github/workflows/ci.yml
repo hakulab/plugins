@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   nix:
-    uses: hakulab/devkit/.github/workflows/nix.yml@v8
+    uses: hakulab/devkit/.github/workflows/nix.yml@v9
     with:
       macos: never
     permissions:
@@ -33,4 +33,4 @@ jobs:
 
     steps:
       - name: Check results
-        uses: hakulab/devkit/.github/actions/ci-result@v8
+        uses: hakulab/devkit/.github/actions/ci-result@v9
