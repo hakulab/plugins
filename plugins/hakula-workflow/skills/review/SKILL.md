@@ -42,7 +42,7 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
 1. **Correctness, Types & Security**
 
    - **Correctness and error handling**: Broken assumptions across callers and state transitions, silent or overly broad error catches, and fallbacks that hide failures.
-   - **Types, invariants, and API surface**: Invalid states the API permits, construction paths that bypass invariants, and visibility broader than callers need.
+   - **Types, invariants, and API surface**: Invalid states the API permits, construction paths that bypass invariants, and visibility broader than callers need. When Lens 5 is inactive, check whether changed contracts make existing documentation inaccurate.
    - **Security and secrets**: Secret exposure, authorization boundaries, injection from untrusted input, and destructive behavior.
    - **Removed behavior**: For each deleted or moved line, name the invariant it upheld and identify what upholds it now.
    - **Dependencies, CI, release, and deployment**: Dependency downgrades, dropped build outputs, and versions or pins that drift between packages and downstream consumers. Exercise the affected build, packaging, and publish paths without relying on stubbed tests. For a deployed site, check the preview deployment before merge and production after it.
@@ -84,27 +84,27 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
 
 ### Schedule the review
 
-Size each target separately. Use the large tier for whole repositories and changes spanning many files even when the line count is low.
+Size each target separately. The large tier takes precedence for whole repositories, diffs over about 1,500 changed lines, and changes spanning many files even when the line count is low.
 
 - **Small code target** (up to about 3 small files or 150 changed lines)
 
   - Run two reviewers in parallel. One covers correctness, design, and tests with Lenses 1, 2, and 4. The other covers conventions, layout, and comments with Lens 3.
   - Add Lens 5 in the same wave when documentation or user-facing text changes.
 
-- **Documentation only**
+- **Small or standard documentation-only diff**
 
-  - Assign Lens 5 to review documentation and prose.
+  - Assign Lens 5 to review documentation, prose, and history.
   - Run Lens 3 in parallel to check conventions and layout.
 
-- **Standard PR / MR** (about 150 to 1,500 changed lines)
+- **Standard code diff** (about 150 to 1,500 changed lines)
 
   - Run Lenses 1 through 4 in one wave, with one reviewer per lens.
   - Add Lens 5 when documentation or user-facing text changes, for 4 to 5 concurrent reviewers.
 
-- **Large PR / MR or whole repository** (more than about 1,500 changed lines for a diff)
+- **Large diff or whole repository**
 
   - Group files into slices by locality, keeping tests with their implementation.
-  - Run the applicable lenses from 1 through 5 in each slice. Schedule bounded waves of 4 to 6 concurrent reviewers across slices.
+  - Run the applicable lenses from 1 through 5 in each slice. For documentation-only slices, use Lenses 3 and 5. Schedule bounded waves of 4 to 6 concurrent reviewers across slices.
   - Once all slices finish, run Lens 6 on the full target using the evidence from the slice reports.
 
 For small and standard code targets, Lens 1 takes the consumer and history checks and Lens 2 checks overall architecture. When CLI help, error messages, documentation, or other user-facing surfaces change, add a `usability-reviewer` where available to assess ease of use in the same wave.
