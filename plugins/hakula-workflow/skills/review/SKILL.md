@@ -29,61 +29,93 @@ Apply the global instructions, the repository's `AGENTS.md` / `CLAUDE.md` files,
 
 ## Review each dimension
 
-The coordinator ensures that the review covers every dimension and perspective below. Each delegated reviewer applies only its [assigned lens](#fan-out-and-verify) to its target.
+The coordinator assigns each applicable check to one reviewer. Each reviewer applies only the [lenses](#assign-concern-lenses) in its brief.
 
 A whole-repository review covers existing code and design, so challenge choices that a better design could replace. A diff review also covers the code around the change: read each touched file in full, review its callers, siblings, and touched modules for defects, and propose more concise or elegant designs there even when one takes a large refactor. Trace every changed contract through its callers, tests, configuration, and documentation. For DRY, consistency, and integration checks, include sibling repositories the project integrates with, such as downstream consumers checked out nearby.
-
-- **Conventions**: Every rule in the loaded instructions, checked against the complete changed construct.
-- **Simplicity**: Unnecessary abstractions, speculative configurability, passthrough or derivable arguments, hard-coded values that belong in configuration or an input, dead code, and logic with a shorter idiomatic form.
-- **DRY**: Logic duplicated across modules or related repositories that an extraction would remove.
-- **Cross-file consistency**: Parallel types, files, and modules that differ in structure, naming, ordering, or derived traits.
-- **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly.
-- **Comments and prose**: Comments, docstrings, and documentation that restate code, narrate history, exceed the constraint they explain, have gone stale, or break the writing rules. Check line wrapping and section banners. Flag parenthetical enumerations that restate fields, methods, variants, or inferable examples, and hard-coded volatile counts in prose, comments, or docs.
-- **Idioms and existing primitives**: Non-idiomatic language or standard library use, and handwritten logic that a dependency, framework primitive, or established library already provides.
-- **Correctness and error handling**: Broken assumptions across callers and state transitions, silent or overly broad error catches, and fallbacks that hide failures.
-- **Types, invariants, and API surface**: Invalid states the API permits, construction paths that bypass invariants, and visibility broader than callers need.
-- **Tests**: Missing tests for a concrete regression risk or a non-obvious contract that existing coverage does not protect, tests that guard neither or that another test subsumes, inline test programs in embedded strings, per-case fixtures that a table-driven test would merge, assertions that would pass despite a plausible bug, and real personal data in fixtures.
-- **Documentation**: README feature lists, roadmaps, layout trees, and usage instructions the target makes inaccurate, and user-facing docs that include implementation detail or outgrow their sibling entries. Flag reference documentation and crate or module headers that restate struct fields, enum variants, method inventories, manifest or dependency lists, or internal implementation steps inferable from canonical source files.
-- **Security and secrets**: Secret exposure, authorization boundaries, injection from untrusted input, and destructive behavior.
-- **Dependencies, CI, release, and deployment**: Dependency downgrades, dropped build outputs, and versions or pins that drift between packages and downstream consumers. Exercise the affected build, packaging, and publish paths without relying on stubbed tests. For a deployed site, check the preview deployment before merge and production after it.
-
-Apply these perspectives within their assigned lenses:
-
-- **Removed behavior**: For each deleted or moved line, name the invariant it upheld and identify what upholds it now.
-- **Consumers across boundaries**: For each new or changed type, variant, message, flag, or default, find every consumer, including dispatch points outside the diff that might silently drop it.
-- **History**: Check `git log` and `git blame` for touched lines, along with earlier review comments on the same files, to identify constraints the change might break.
-- **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom. Flag workarounds that get checks passing: skipped, ignored, or platform-gated tests that could be made hermetic, retries or sleeps, suppressions that hide real problems (`|| true`, `continue-on-error`, ignore and allowlist entries), and special cases for specific commits or data. Name the root cause and the fix at the layer that owns it.
-- **Mechanical rule compliance**: Flag formatting distortions, redundant wrappers, or extra workarounds introduced to satisfy a literal reading of a convention or silence a lint when a simpler idiomatic form exists.
 
 ## Fan out and verify
 
 ### Assign concern lenses
 
-Give each [dimension and perspective](#review-each-dimension) one owner. For a partitioned target, Lenses 1 through 4 work within each slice.
+Skip a specialist lens when it has nothing to check in the target or slice. A behavior change can require regression coverage even when no test file changed. In a diff, run Lens 5 only where documentation or user-facing text changes. In a whole-repository review, apply it to existing documentation and user-facing text.
 
-1. **Correctness, Types & Security** covers correctness and error handling, types, invariants, and API surface, security and secrets, removed behavior, and dependencies, CI, release, and deployment.
-2. **Simplicity, Design & Altitude** covers simplicity, DRY, idioms and existing primitives, altitude, and mechanical rule compliance.
-3. **Conventions, Layout, Ordering & Comments** covers conventions, cross-file consistency, ordering and grouping, and comments and prose.
-4. **Tests & Documentation** covers tests and documentation accuracy and scope. Lens 3 owns the writing and layout of documentation.
-5. **Global / Cross-Boundary** checks DRY and consistency across slices, consumers in other slices and outside the diff, the history of every touched line, and overall architectural coherence.
+1. **Correctness, Types & Security**
+
+   - **Correctness and error handling**: Broken assumptions across callers and state transitions, silent or overly broad error catches, and fallbacks that hide failures.
+   - **Types, invariants, and API surface**: Invalid states the API permits, construction paths that bypass invariants, and visibility broader than callers need.
+   - **Security and secrets**: Secret exposure, authorization boundaries, injection from untrusted input, and destructive behavior.
+   - **Removed behavior**: For each deleted or moved line, name the invariant it upheld and identify what upholds it now.
+   - **Dependencies, CI, release, and deployment**: Dependency downgrades, dropped build outputs, and versions or pins that drift between packages and downstream consumers. Exercise the affected build, packaging, and publish paths without relying on stubbed tests. For a deployed site, check the preview deployment before merge and production after it.
+
+2. **Simplicity, Design & Altitude**
+
+   - **Simplicity**: Unnecessary abstractions, speculative configurability, passthrough or derivable arguments, hard-coded values that belong in configuration or an input, dead code, and logic with a shorter idiomatic form.
+   - **DRY**: Logic duplicated across modules or related repositories that an extraction would remove.
+   - **Idioms and existing primitives**: Non-idiomatic language or standard library use, and handwritten logic that a dependency, framework primitive, or established library already provides.
+   - **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom. Flag workarounds that get checks passing: skipped, ignored, or platform-gated tests that could be made hermetic, retries or sleeps, suppressions that hide real problems (`|| true`, `continue-on-error`, ignore and allowlist entries), and special cases for specific commits or data. Name the root cause and the fix at the layer that owns it.
+   - **Mechanical rule compliance**: Flag formatting distortions, redundant wrappers, or extra workarounds introduced to satisfy a literal reading of a convention or silence a lint when a simpler idiomatic form exists.
+
+3. **Conventions, Layout & Comments**
+
+   - **Conventions**: Check the complete changed construct against the loaded rules. Leave checks assigned to other lenses to their owners.
+   - **Cross-file consistency**: Parallel types, files, and modules that differ in structure, naming, ordering, or derived traits.
+   - **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly.
+   - **Comments and docstrings**: Check line wrapping and section banners. Flag stale comments, code restatements, change history, and explanations that exceed the constraint they describe. Apply the writing rules, including those on parenthetical enumerations and hard-coded volatile counts.
+
+4. **Tests**
+
+   - **Regression coverage**: Flag concrete regression risks and non-obvious contracts that lack coverage. Flag tests that protect neither or that another test subsumes.
+   - **Assertion strength**: Identify plausible bugs that would leave assertions passing.
+   - **Fixtures**: Flag repeated setup that a table-driven test would remove, inline test programs in embedded strings, and real personal data in fixtures.
+   - **Isolated, hermetic tests**: Check for leaked state, order dependence, and reliance on the host environment or live services.
+
+5. **Documentation & Prose**
+
+   - **Accuracy**: Check README feature lists, roadmaps, layout trees, guides, usage instructions, and reference documentation against the implementation. Verify reference links and their targets.
+   - **Scope**: Check that documentation describes steady-state behavior. Flag change history, implementation details in user-facing docs, and entries that outgrow their siblings. Flag reference documentation and crate or module headers that restate struct fields, enum variants, method inventories, manifest or dependency lists, or internal steps inferable from canonical source files.
+   - **Writing rules**: Check documentation and user-facing text for stale or redundant explanations, hard-coded volatile counts, and parenthetical enumerations that restate fields, methods, variants, or inferable examples. Apply the project's writing and reference-link conventions.
+
+6. **Global / Cross-Boundary**
+
+   - **Cross-slice DRY and consistency**: Compare related modules across slices for duplicated logic and divergent conventions.
+   - **Consumers across boundaries**: For each new or changed type, variant, message, flag, or default, find every consumer, including dispatch points outside the diff that might silently drop it.
+   - **History**: Check `git log` and `git blame` for touched lines, along with earlier review comments on the same files, to identify constraints the change might break.
+   - **Architectural coherence**: Check whether responsibilities and contracts fit together across the full target.
 
 ### Schedule the review
 
 Size each target separately. Use the large tier for whole repositories and changes spanning many files even when the line count is low.
 
-- **Small** (up to about 3 small files or 150 changed lines). Run two lenses in parallel. **A. Correctness, Design & Tests** takes Lenses 1 and 2 and the tests from Lens 4. **B. Conventions, Layout, Ordering, Comments & Docs** takes Lens 3 and all documentation checks from Lens 4. Always keep the conventions review separate.
-- **Standard** (about 150 to 1,500 changed lines). Run Lenses 1 through 4 in one parallel wave.
-- **Large** (more than about 1,500 changed lines). Split files by locality, keeping tests with their implementation. Schedule Lenses 1 through 4 for each slice in bounded waves. Once all slices finish, run Lens 5 on the full target with the evidence from the slice reports.
+- **Small code target** (up to about 3 small files or 150 changed lines)
 
-For small and standard targets, Lens 1 takes the consumer and history checks and Lens 2 checks overall architecture. When CLI help, error messages, documentation, or other user-facing surfaces change, add a `usability-reviewer` where available to assess ease of use in the same wave.
+  - Run two reviewers in parallel. One covers correctness, design, and tests with Lenses 1, 2, and 4. The other covers conventions, layout, and comments with Lens 3.
+  - Add Lens 5 in the same wave when documentation or user-facing text changes.
 
-Keep each wave within the available concurrency limit across all targets, including usability reviews. Aim for 4 to 6 concurrent reviewers on large targets. Queue excess assignments for the next wave. If delegation is unavailable, run each assignment yourself in a separate sequential pass and disclose the lack of independent review in the report.
+- **Documentation only**
+
+  - Assign Lens 5 to review documentation and prose.
+  - Run Lens 3 in parallel to check conventions and layout.
+
+- **Standard PR / MR** (about 150 to 1,500 changed lines)
+
+  - Run Lenses 1 through 4 in one wave, with one reviewer per lens.
+  - Add Lens 5 when documentation or user-facing text changes, for 4 to 5 concurrent reviewers.
+
+- **Large PR / MR or whole repository** (more than about 1,500 changed lines for a diff)
+
+  - Group files into slices by locality, keeping tests with their implementation.
+  - Run the applicable lenses from 1 through 5 in each slice. Schedule bounded waves of 4 to 6 concurrent reviewers across slices.
+  - Once all slices finish, run Lens 6 on the full target using the evidence from the slice reports.
+
+For small and standard code targets, Lens 1 takes the consumer and history checks and Lens 2 checks overall architecture. When CLI help, error messages, documentation, or other user-facing surfaces change, add a `usability-reviewer` where available to assess ease of use in the same wave.
+
+Keep each wave within the available concurrency limit across all targets, including usability reviews. Queue excess assignments for the next wave. If delegation is unavailable, run each assignment yourself in a separate sequential pass and disclose the lack of independent review in the report.
 
 ### Brief reviewers
 
-Use read-only `reviewer` agents or their equivalents. Give each reviewer only its target or slice, revision or diff range, verification command results, and exact lens name. Include the slice reports as part of the Lens 5 target, stripping proposed fixes and verdicts. Withhold the author's implementation brief, checklist, and rule interpretations. For an explicit design or plan conformance check, supply the design document separately. The coordinator runs coverage, builds, and other commands that require shell access.
+Use read-only `reviewer` agents or their equivalents. Give each reviewer only its target or slice, revision or diff range, verification command results, and exact names of the assigned lenses. Include the slice reports as part of the Lens 6 target, stripping proposed fixes and verdicts. Withhold the author's implementation brief, checklist, and rule interpretations. For an explicit design or plan conformance check, supply the design document separately. The coordinator runs coverage, builds, and other commands that require shell access.
 
-Each reviewer loads this skill, reviews only its assigned lens without further delegation, and returns one text [report](#report). It edits no files and runs no mutating commands.
+Each reviewer loads this skill, reviews only its assigned lenses without further delegation, and returns one text [report](#report). It edits no files and runs no mutating commands.
 
 ### Merge and verify findings
 
