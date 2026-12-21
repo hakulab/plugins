@@ -29,7 +29,7 @@ Apply the global instructions, the repository's `AGENTS.md` / `CLAUDE.md` files,
 
 ## Review each dimension
 
-Cover every dimension below in every review, even when a brief names only some of them. Do not stop at correctness. Scrutinize conventions, simplicity, layout, and comments just as closely.
+The coordinator ensures that the review covers every dimension and perspective below. Each delegated reviewer applies only its [assigned lens](#fan-out-and-verify) to its target.
 
 A whole-repository review covers existing code and design, so challenge choices that a better design could replace. A diff review also covers the code around the change: read each touched file in full, review its callers, siblings, and touched modules for defects, and propose more concise or elegant designs there even when one takes a large refactor. Trace every changed contract through its callers, tests, configuration, and documentation. For DRY, consistency, and integration checks, include sibling repositories the project integrates with, such as downstream consumers checked out nearby.
 
@@ -38,7 +38,7 @@ A whole-repository review covers existing code and design, so challenge choices 
 - **DRY**: Logic duplicated across modules or related repositories that an extraction would remove.
 - **Cross-file consistency**: Parallel types, files, and modules that differ in structure, naming, ordering, or derived traits.
 - **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly.
-- **Comments and prose**: Comments, docstrings, and documentation that restate code, narrate history, exceed the constraint they explain, have gone stale, or break the writing rules. Flag parenthetical enumerations that restate fields, methods, variants, or inferable examples, and hard-coded volatile counts in prose, comments, or docs.
+- **Comments and prose**: Comments, docstrings, and documentation that restate code, narrate history, exceed the constraint they explain, have gone stale, or break the writing rules. Check line wrapping and section banners. Flag parenthetical enumerations that restate fields, methods, variants, or inferable examples, and hard-coded volatile counts in prose, comments, or docs.
 - **Idioms and existing primitives**: Non-idiomatic language or standard library use, and handwritten logic that a dependency, framework primitive, or established library already provides.
 - **Correctness and error handling**: Broken assumptions across callers and state transitions, silent or overly broad error catches, and fallbacks that hide failures.
 - **Types, invariants, and API surface**: Invalid states the API permits, construction paths that bypass invariants, and visibility broader than callers need.
@@ -47,7 +47,7 @@ A whole-repository review covers existing code and design, so challenge choices 
 - **Security and secrets**: Secret exposure, authorization boundaries, injection from untrusted input, and destructive behavior.
 - **Dependencies, CI, release, and deployment**: Dependency downgrades, dropped build outputs, and versions or pins that drift between packages and downstream consumers. Exercise the affected build, packaging, and publish paths without relying on stubbed tests. For a deployed site, check the preview deployment before merge and production after it.
 
-Then reread the target from these perspectives:
+Apply these perspectives within their assigned lenses:
 
 - **Removed behavior**: For each deleted or moved line, name the invariant it upheld and identify what upholds it now.
 - **Consumers across boundaries**: For each new or changed type, variant, message, flag, or default, find every consumer, including dispatch points outside the diff that might silently drop it.
@@ -57,19 +57,41 @@ Then reread the target from these perspectives:
 
 ## Fan out and verify
 
-Review a small target in one pass. For a whole repository, a large diff, or several PRs, fan out to parallel read-only reviewers:
+### Assign concern lenses
 
-- Delegate target slices to `reviewer` agents (or equivalent read-only subagents), which load this skill themselves. Split large diffs by file locality while keeping tests with their implementation.
-- Add a `usability-reviewer` (or equivalent read-only subagent) for user-facing surfaces (CLI help, error messages, and documentation), mapping its categories to severity levels when aggregating.
-- Merge slice reports, check duplication and consistency across slices, and remove duplicate findings.
+Give each [dimension and perspective](#review-each-dimension) one owner. For a partitioned target, Lenses 1 through 4 work within each slice.
 
-Keep reviewer briefs blinded to the author's implementation brief, checklist, and rule interpretations: pass only the target, revision or diff range, and verification command results so the reviewer judges the code from first principles. When an explicit design or plan conformance check is requested, pass only the design document separately. Reviewer roles may lack a shell, so run coverage, builds, and other commands yourself.
+1. **Correctness, Types & Security** covers correctness and error handling, types, invariants, and API surface, security and secrets, removed behavior, and dependencies, CI, release, and deployment.
+2. **Simplicity, Design & Altitude** covers simplicity, DRY, idioms and existing primitives, altitude, and mechanical rule compliance.
+3. **Conventions, Layout, Ordering & Comments** covers conventions, cross-file consistency, ordering and grouping, and comments and prose.
+4. **Tests & Documentation** covers tests and documentation accuracy and scope. Lens 3 owns the writing and layout of documentation.
+5. **Global / Cross-Boundary** checks DRY and consistency across slices, consumers in other slices and outside the diff, the history of every touched line, and overall architectural coherence.
 
-A delegated reviewer edits no files and runs no mutating commands. When its target warrants it, it fans out and merges as the fan-out rules above describe, returning one report as text in the [report](#report) format.
+### Schedule the review
+
+Size each target separately. Use the large tier for whole repositories and changes spanning many files even when the line count is low.
+
+- **Small** (up to about 3 small files or 150 changed lines). Run two lenses in parallel. **A. Correctness, Design & Tests** takes Lenses 1 and 2 and the tests from Lens 4. **B. Conventions, Layout, Ordering, Comments & Docs** takes Lens 3 and all documentation checks from Lens 4. Always keep the conventions review separate.
+- **Standard** (about 150 to 1,500 changed lines). Run Lenses 1 through 4 in one parallel wave.
+- **Large** (more than about 1,500 changed lines). Split files by locality, keeping tests with their implementation. Schedule Lenses 1 through 4 for each slice in bounded waves. Once all slices finish, run Lens 5 on the full target with the evidence from the slice reports.
+
+For small and standard targets, Lens 1 takes the consumer and history checks and Lens 2 checks overall architecture. When CLI help, error messages, documentation, or other user-facing surfaces change, add a `usability-reviewer` where available to assess ease of use in the same wave.
+
+Keep each wave within the available concurrency limit across all targets, including usability reviews. Aim for 4 to 6 concurrent reviewers on large targets. Queue excess assignments for the next wave. If delegation is unavailable, run each assignment yourself in a separate sequential pass and disclose the lack of independent review in the report.
+
+### Brief reviewers
+
+Use read-only `reviewer` agents or their equivalents. Give each reviewer only its target or slice, revision or diff range, verification command results, and exact lens name. Include the slice reports as part of the Lens 5 target, stripping proposed fixes and verdicts. Withhold the author's implementation brief, checklist, and rule interpretations. For an explicit design or plan conformance check, supply the design document separately. The coordinator runs coverage, builds, and other commands that require shell access.
+
+Each reviewer loads this skill, reviews only its assigned lens without further delegation, and returns one text [report](#report). It edits no files and runs no mutating commands.
+
+### Merge and verify findings
+
+The coordinator merges reports across lenses and slices, maps usability categories to [severity levels](#classify-findings), and deduplicates findings. Resolve conflicting recommendations against the evidence. For example, preserve a necessary guard when a style suggestion would remove it.
 
 In Fix mode, and in a re-review the user asks for, cover the whole changed construct and its surroundings again.
 
-Verify each candidate finding before reporting it:
+The coordinator verifies each candidate finding and its quoted evidence before presenting one unified report per target:
 
 - Reproduce its trigger or trace it to quoted lines, check guards and callers that could invalidate it, and confirm platform behavior from documentation or source.
 - Mark it **confirmed** if you demonstrate the trigger, or **plausible** if it depends on a realistic state you cannot fully construct. Drop it if the code provably prevents the trigger.
@@ -86,7 +108,7 @@ These are not findings:
 - Security issues with no reachable untrusted input.
 - Personal preferences without a documented convention or established pattern behind them.
 
-If the repository ignores the plans directory `.agents/plans/`, save the review briefs and verified findings there so they survive context compaction.
+If the repository ignores the plans directory `.agents/plans/`, the coordinator saves the review briefs and verified findings there so they survive context compaction.
 
 ## Classify findings
 
