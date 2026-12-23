@@ -5,8 +5,8 @@
 # ==================================================================================================
 # Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
 # Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
-# across plugins. Local marketplace entries, `plugins/` directories, and `plugin.json` manifests must
-# agree on the same plugins with semantic versions, and external entries must declare a URL source.
+# across plugins. Local marketplace entries, `plugins/` directories, and `plugin.json` manifests
+# must agree on the plugins with semantic versions, and external entries must declare a URL source.
 # ==================================================================================================
 
 # --------------------------------------------------------------------------------------------------
@@ -40,11 +40,12 @@ def directories [dir: path]: nothing -> list<path> {
 
 # Parse `SKILL.md` YAML frontmatter as a record, or return `{error: ...}`.
 def frontmatter [file: path]: nothing -> record {
-  let lines = (
-    open --raw $file
-    | into string
-    | lines
-  )
+  let text = try {
+    open --raw $file | into string
+  } catch {|err|
+    return {error: $err.msg}
+  }
+  let lines = ($text | lines)
   let end = (
     $lines
     | skip 1
@@ -77,6 +78,15 @@ def is-external [entry: record]: nothing -> bool {
 # --------------------------------------------------------------------------------------------------
 # Checks
 # --------------------------------------------------------------------------------------------------
+def matcher-errors [file: path, key: string, val: any]: nothing -> list<string> {
+  if ($val | describe) != "list<string>" or ($val | any {|s| $s | str trim | is-empty }) {
+    return [$"($file): ($key) must be a non-empty list of non-empty strings"]
+  }
+  $val
+  | uniq --repeated
+  | each {|item| $"($file): ($key) contains duplicate entry ($item | to nuon)" }
+}
+
 def skill-errors [skill: path]: nothing -> list<string> {
   let file = ($skill | path join "SKILL.md")
   if not ($file | path exists) {
@@ -116,12 +126,8 @@ def skill-errors [skill: path]: nothing -> list<string> {
     (
       ["on-files" "on-tools"]
       | where {|key| $key in $meta }
-      | each {|key|
-        let val = ($meta | get $key)
-        if ($val | describe) != "list<string>" or ($val | any {|s| $s | str trim | is-empty }) {
-          $"($file): ($key) must be a non-empty list of non-empty strings"
-        }
-      }
+      | each {|key| matcher-errors $file $key ($meta | get $key) }
+      | flatten
     )
   ]
   | flatten
@@ -193,10 +199,8 @@ def main [
       (
         $entries
         | get name
-        | group-by
-        | items {|name, group|
-          if ($group | length) > 1 { $"marketplace.json: duplicate plugin ($name)" }
-        }
+        | uniq --repeated
+        | each {|name| $"marketplace.json: duplicate plugin ($name)" }
       )
       (
         $skill_dirs
@@ -216,10 +220,8 @@ def main [
       (
         $skills
         | path basename
-        | group-by
-        | items {|name, group|
-          if ($group | length) > 1 { $"skill ($name) is in several plugins" }
-        }
+        | uniq --repeated
+        | each {|name| $"skill ($name) is in several plugins" }
       )
     ]
     | flatten
