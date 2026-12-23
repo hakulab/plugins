@@ -75,15 +75,6 @@ def is-external [entry: record]: nothing -> bool {
   $entry.source | describe | str starts-with "record"
 }
 
-def duplicates [items: list<string>]: nothing -> list<string> {
-  $items
-  | group-by
-  | items {|item, group|
-    if ($group | length) > 1 { $item }
-  }
-  | compact
-}
-
 # --------------------------------------------------------------------------------------------------
 # Checks
 # --------------------------------------------------------------------------------------------------
@@ -91,9 +82,11 @@ def matcher-errors [file: path, key: string, val: any]: nothing -> list<string> 
   if ($val | describe) != "list<string>" or ($val | any {|s| $s | str trim | is-empty }) {
     return [$"($file): ($key) must be a non-empty list of non-empty strings"]
   }
-  duplicates $val
+  $val
+  | uniq --repeated
   | each {|item| $"($file): ($key) contains duplicate entry ($item | to nuon)" }
 }
+
 def skill-errors [skill: path]: nothing -> list<string> {
   let file = ($skill | path join "SKILL.md")
   if not ($file | path exists) {
@@ -204,7 +197,9 @@ def main [
         $"marketplace.json: local entries ($local_named | to nuon) differ from plugins/ ($plugins | to nuon)"
       })
       (
-        duplicates ($entries | get name)
+        $entries
+        | get name
+        | uniq --repeated
         | each {|name| $"marketplace.json: duplicate plugin ($name)" }
       )
       (
@@ -223,7 +218,9 @@ def main [
         | flatten
       )
       (
-        duplicates ($skills | path basename)
+        $skills
+        | path basename
+        | uniq --repeated
         | each {|name| $"skill ($name) is in several plugins" }
       )
     ]

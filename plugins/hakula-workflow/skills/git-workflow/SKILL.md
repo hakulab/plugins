@@ -47,6 +47,7 @@ on-tools:
   - '*__push_files'
   - '*__create_or_update_file'
   - '*__update_file_patch'
+  - '*__delete_file'
 user-invocable: true
 ---
 
