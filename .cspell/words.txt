@@ -71,6 +71,7 @@ substituters
 thiserror
 tmutil
 Tufte
+unapprove
 unreviewed
 viewports
 wakatime

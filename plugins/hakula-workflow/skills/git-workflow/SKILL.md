@@ -8,6 +8,46 @@ description: >-
   publication tasks, including PR titles and descriptions. Skip read-only Git inspection and code
   review.
 compatibility: Requires Workmux for worktrees
+on-tools:
+  - '*__issue_write'
+  - '*__sub_issue_write'
+  - '*__create_issue'
+  - '*__update_issue*'
+  - '*__delete_issue'
+  - '*__create_issue_link'
+  - '*__delete_issue_link'
+  - '*__create_label'
+  - '*__add_issue_comment'
+  - '*__create_issue_note'
+
+  - '*__create_pull_request'
+  - '*__update_pull_request*'
+  - '*__pull_request_review_write'
+  - '*__add_comment_to_pending_review'
+  - '*__add_reply_to_pull_request_comment'
+  - '*__merge_pull_request'
+
+  - '*__create_merge_request'
+  - '*__update_merge_request*'
+  - '*__rebase_merge_request'
+  - '*__approve_merge_request'
+  - '*__unapprove_merge_request'
+  - '*__create_merge_request_note'
+  - '*__delete_merge_request_note'
+  - '*__create_merge_request_discussion_note'
+  - '*__delete_merge_request_discussion_note'
+  - '*__create_merge_request_thread'
+  - '*__resolve_merge_request_thread'
+  - '*__publish_draft_note'
+  - '*__bulk_publish_draft_notes'
+  - '*__merge_merge_request'
+
+  - '*__create_branch'
+  - '*__delete_branch'
+  - '*__push_files'
+  - '*__create_or_update_file'
+  - '*__update_file_patch'
+user-invocable: true
 ---
 
 # Git Workflow
