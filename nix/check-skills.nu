@@ -25,8 +25,10 @@ const ALLOWED_FRONTMATTER_KEYS = [
   "user-invocable"
   "on-files"
   "on-tools"
+  "on-match"
 ]
 const VALID_ACTIVATIONS = ["on-demand" "always"]
+const VALID_MATCH_MODES = ["all" "any"]
 
 # --------------------------------------------------------------------------------------------------
 # Helpers
@@ -129,6 +131,11 @@ def skill-errors [skill: path]: nothing -> list<string> {
       | each {|key| matcher-errors $file $key ($meta | get $key) }
       | flatten
     )
+    (if "on-match" in $meta and (
+      ($meta.on-match | describe) != "string" or $meta.on-match not-in $VALID_MATCH_MODES
+    ) {
+      $"($file): on-match must be one of ($VALID_MATCH_MODES | str join ', ')"
+    })
   ]
   | flatten
   | compact
