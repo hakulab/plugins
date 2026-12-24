@@ -188,13 +188,20 @@ Read the upstream PR / MR or commit message and the surrounding code to learn ea
 
 ## Issues
 
-- **Title**: Follow explicit user and repository rules, then derive the title from the repository's actual issue conventions and comparable human-authored examples. Use the commit `type(scope):` pattern only when those conventions establish it for issues.
-- **Description**: The current specification, covering the goal, acceptance criteria, decisions and scope, dependencies, and findings that shape the work. Edit it in place, marking criteria as they are met, so it shows the current state on its own.
+Before writing, check comparable human-authored issues and the repository's configured issue forms and templates. If conventions remain unclear, inspect repository metadata through the forge API.
+
+- **Title**: Follow explicit user and repository rules, then match comparable issues. Use the commit `type(scope):` pattern only when issue titles follow it.
+- **Description**: Preserve template headings exactly. Keep the current specification in the body, including the goal, scope, decisions, dependencies, relevant findings, acceptance criteria, and reproduction steps where applicable. Edit it in place and mark criteria as they are met.
+- **Metadata**: Set labels, Issue Type, assignee, milestone, Project membership and status in the forge's native fields where supported.
+- **Milestones**: Tracking issues can span a release cycle. Assign pending fixes to their target release. Once a fix merges, use its actual merge timing to identify the first release that includes it, regardless of when the issue surfaced.
+- **Tracking**: Link parents and sub-issues natively where supported. Keep the parent's checklist of bare `#N` references in sync with the actual set of children.
 - **Comments**: Post only events watchers need: why an issue closes without a linked PR / MR or reopens, questions or discussion that need a reply, and brief pointers to material scope changes in the description. Skip progress updates and anything a linked PR / MR already shows.
 - **Working notes**: Keep execution details (agent assignments, worktrees, in-flight branches, and private context) in the session or a gitignored plans directory.
 - **Existing comments**: Fold a decision or finding that belongs in the spec into the description, and delete the comment only once the description covers everything it says.
 
-Pass an edited body through a file or structured argument, then read the issue back.
+Before publishing, check authored prose against the applicable Writing rules, including the ban on semicolons. Leave quoted source, code, and required syntax intact. Pass the body through a file or structured argument.
+
+Read back every created or edited issue and verify its body, metadata, and native relationships. Resolve discrepancies before reporting completion.
 
 ## Cleanup
 
