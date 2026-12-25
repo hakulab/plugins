@@ -59,7 +59,7 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
 
    - **Conventions**: Check the complete changed construct against the loaded rules. Leave checks assigned to other lenses to their owners.
    - **Cross-file consistency**: Parallel types, files, and modules that differ in structure, naming, ordering, or derived traits.
-   - **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly.
+   - **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly. In encrypted SOPS YAML files, check plaintext-visible key ordering without decrypting values.
    - **Comments and docstrings**: Check line wrapping and section banners. Flag stale comments, code restatements, change history, and explanations that exceed the constraint they describe. Apply the writing rules, including those on parenthetical enumerations and hard-coded volatile counts.
 
 4. **Tests**
@@ -107,7 +107,7 @@ Size each target separately. The large tier takes precedence for whole repositor
   - Run the applicable lenses from 1 through 5 in each slice. For documentation-only slices, use Lenses 3 and 5. Schedule bounded waves of 4 to 6 concurrent reviewers across slices.
   - Once all slices finish, run Lens 6 on the full target using the evidence from the slice reports.
 
-On standard and large targets, assign one lens per reviewer to prevent attention dilution, and never combine Lenses 1, 2, and 4 or Lenses 3 and 5 in a single reviewer. For small and standard code targets, Lens 1 takes the consumer and history checks and Lens 2 checks overall architecture. When CLI help, error messages, documentation, or other user-facing surfaces change, add a `usability-reviewer` where available to assess ease of use in the same wave.
+On standard and large targets, assign one lens per reviewer so each reviewer stays focused on a single concern. For small and standard code targets, Lens 1 takes the consumer and history checks and Lens 2 checks overall architecture. When CLI help, error messages, documentation, or other user-facing surfaces change, add a `usability-reviewer` where available to assess ease of use in the same wave.
 
 Keep each wave within the available concurrency limit across all targets, including usability reviews. Queue excess assignments for the next wave. If delegation is unavailable, run each assignment yourself in a separate sequential pass and disclose the lack of independent review in the report.
 
@@ -119,7 +119,7 @@ Each reviewer loads this skill, reviews only its assigned lenses without further
 
 ### Merge and verify findings
 
-The coordinator merges reports across lenses and slices, maps usability categories to [severity levels](#classify-findings), and deduplicates findings. Resolve conflicting recommendations against the evidence. For example, preserve a necessary guard when a style suggestion would remove it. Treat cross-model or external reviewer output as advisory reference, filtering out over-defensive safeguards and speculative boilerplate against the loaded design rules.
+The coordinator merges reports across lenses and slices, maps usability categories to [severity levels](#classify-findings), and deduplicates findings. Resolve conflicting recommendations against the evidence. For example, preserve a necessary guard when a style suggestion would remove it. Treat cross-model or external reviewer output as an advisory reference, filtering out over-defensive safeguards and speculative boilerplate against the loaded design rules.
 
 In Fix mode, and in a re-review the user asks for, cover the whole changed construct and its surroundings again.
 
@@ -129,7 +129,7 @@ The coordinator verifies each candidate finding and its quoted evidence before p
 - Mark it **confirmed** if you demonstrate the trigger, or **plausible** if it depends on a realistic state you cannot fully construct. Drop it if the code provably prevents the trigger.
 - Name any other code an impact claim relies on, and quote both the rule and the violating line for a convention finding.
 
-Once findings are verified, make a fresh pass for defects the list missed: moved code that lost a guard, a flipped default, or setup without matching teardown. When reviewing encrypted SOPS YAML files, still check plaintext-visible key ordering without decrypting values.
+Once findings are verified, make a fresh pass for defects the list missed: moved code that lost a guard, a flipped default, or setup without matching teardown.
 
 These are not findings:
 
