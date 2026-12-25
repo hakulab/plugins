@@ -18,7 +18,7 @@ Diff `nix-instantiate --parse <file>` before and after reordering. Because the p
 ## Style
 
 - **Attribute names**: quote a name only when Nix requires it, in sets and access paths alike.
-- **Option lists**: separate options in Nix lists with a blank line so each reads and diffs as a unit, and keep environment transformations in their order.
+- **Option lists**: separate options in Nix lists with a blank line so each reads and diffs as a unit, and keep environment transformations in their order. For long GNU-style CLI flag lists, especially with conditional flags, generate the list with `lib.cli.toCommandLineGNU {}` (or `lib.cli.toCommandLineShellGNU {}` when a shell string is needed) so flag attributes stay declarative without `++ lib.optionals` splicing, reserving manual lists for short or positional arguments.
 - **Module option descriptions**: keep each `description` short enough to fit on one line where the meaning allows, matching comparable modules. When one must span lines, tighten the wording until no single word sits alone on the last line.
 - **Format generators**: bind `pkgs.formats.json {}`, `pkgs.formats.yaml {}`, and `pkgs.formats.toml {}` as `json`, `yaml`, and `toml` before calling `generate`, including a single use, so the format definition is separate from the generated content.
 - **Shell escaping**: bind `esc = lib.escapeShellArg;` in `let` blocks that escape shell arguments across interpolations, so shell strings stay concise and consistently escaped.
