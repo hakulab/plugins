@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Insights'
+  short_description: 'Analyze local agent sessions for friction patterns and improvements'
+  default_prompt: 'Use $insights to analyze local sessions for friction and workflow improvements.'

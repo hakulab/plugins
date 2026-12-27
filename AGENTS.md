@@ -10,7 +10,7 @@ plugins holds Hakula's agent skills, grouped into plugins that coding agents ins
 ├── .cspell/           # Project spelling dictionary
 ├── .github/           # Renovate config and the CI workflow
 ├── nix/               # The skill check
-├── plugins/           # One directory per plugin, with its manifest and skills
+├── plugins/           # One directory per plugin, with its manifests and skills
 ├── flake.nix          # `lib.skills`, checks, and the dev shell
 └── README.md          # What the plugins hold and how to install them
 ```
@@ -23,7 +23,7 @@ plugins holds Hakula's agent skills, grouped into plugins that coding agents ins
 - Keep shared skills independent of a repository's forge or organizational divisions. Describe general mechanisms generically and leave those specifics in the consumer's local configuration.
 - Let skill prose and ordinary tools carry steps the model can perform reliably. Reserve scripts for deterministic computation, parsing data too large for context, byte-stable output, and contracts a test must pin.
 - Name each skill uniquely across all plugins, since Nix consumers flatten them into one directory, and move a skill between plugins without renaming it.
-- Bump a changed plugin's `version` in its `.claude-plugin/plugin.json` using semantic versioning so clients can detect updates. Skills share their plugin's release version. Keep the manifest as the only version source.
+- Bump a changed plugin's `version` in `.claude-plugin/plugin.json` using semantic versioning so clients can detect updates, and keep its `package.toml` metadata in sync (validated by `nix/check-skills.nu`). Individual skills share their plugin's release version without declaring their own version fields.
 - Update the README's plugin table whenever a skill is added, moved, or renamed.
 - Link only public material in skills, issues, pull requests, and their comments, and never reference local working notes, private paths, or private repositories.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Learn'
+  short_description: 'Distill session lessons into skills, instructions, or memory'
+  default_prompt: 'Use $learn to capture durable session lessons in skills, AGENTS.md, or memory.'

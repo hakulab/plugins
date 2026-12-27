@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Handoff'
+  short_description: 'Distill an active session into a self-contained continuation brief'
+  default_prompt: 'Use $handoff to write a self-contained continuation brief for a fresh session.'

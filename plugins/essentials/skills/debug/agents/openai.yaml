@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Debug'
+  short_description: 'Diagnose and fix root causes with falsifiable hypotheses'
+  default_prompt: 'Use $debug to reproduce this issue, isolate the root cause, and verify the fix.'

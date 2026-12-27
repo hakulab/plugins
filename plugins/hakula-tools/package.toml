@@ -1,0 +1,6 @@
+name = "hakula-tools"
+version = "2.0.4"
+description = "Structural search, browser debugging, spelling, disk cleanup, documentation lookup, frontend design, and PDF reading for coding agents"
+license = "MIT"
+authors = ["hakulab"]
+repository = "https://github.com/hakulab/plugins"
