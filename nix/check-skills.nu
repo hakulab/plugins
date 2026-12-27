@@ -6,7 +6,8 @@
 # Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
 # Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
 # across plugins. Local marketplace entries, `plugins/` directories, and `plugin.json` manifests
-# must agree on the plugins with semantic versions, and external entries must declare a URL source.
+# must agree on the plugins with semantic versions, optional `package.toml` manifests must agree
+# with `plugin.json`, and external entries must declare a URL source.
 # ==================================================================================================
 
 # --------------------------------------------------------------------------------------------------
@@ -141,6 +142,33 @@ def skill-errors [skill: path]: nothing -> list<string> {
   | compact
 }
 
+def package-manifest-errors [plugin_dir: path, plugin_meta: record]: nothing -> list<string> {
+  let manifest = ($plugin_dir | path join "package.toml")
+  if not ($manifest | path exists) {
+    return []
+  }
+  let pkg = try {
+    open $manifest
+  } catch {|err|
+    return [$"($manifest): ($err.msg)"]
+  }
+  if not ($pkg | describe | str starts-with "record") {
+    return [$"($manifest): manifest is not a table"]
+  }
+  [
+    (if $pkg.name? != $plugin_meta.name? {
+      $"($manifest): name ($pkg.name? | to nuon) differs from plugin.json ($plugin_meta.name? | to nuon)"
+    })
+    (if $pkg.version? != $plugin_meta.version? {
+      $"($manifest): version ($pkg.version? | to nuon) differs from plugin.json ($plugin_meta.version? | to nuon)"
+    })
+    (if $pkg.description? != $plugin_meta.description? {
+      $"($manifest): description ($pkg.description? | to nuon) differs from plugin.json ($plugin_meta.description? | to nuon)"
+    })
+  ]
+  | compact
+}
+
 def plugin-errors [root: path, entry: record]: nothing -> list<string> {
   if (is-external $entry) {
     let src = $entry.source
@@ -170,7 +198,9 @@ def plugin-errors [root: path, entry: record]: nothing -> list<string> {
     (if ($meta.version? | describe) != "string" or $meta.version !~ $SEMVER {
       $"($manifest): version is not valid semantic versioning"
     })
+    (package-manifest-errors ($root | path join "plugins" $entry.name) $meta)
   ]
+  | flatten
   | compact
 }
 

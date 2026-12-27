@@ -10,20 +10,20 @@ Hakula's agent skills, packaged as plugins for Claude Code, Codex, OMP, and [oxi
 
 Local plugins in the `hakula-plugins` marketplace live under `plugins/<plugin>/skills/` as self-contained [Agent Skills](https://agentskills.io/specification) directories, where each skill's `compatibility` field names the tools it needs. The marketplace also includes the external [`agent-memory`](https://github.com/hakulab/agent-memory) plugin, which provides a local Markdown memory store, MCP server, hooks, and skills.
 
-| Plugin              | Skills                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| `hakula-essentials` | `grill-me`, `init`, `insights`, `learn`                                                                |
-| `hakula-workflow`   | `clean-gone`, `code-layout`, `git-workflow`, `release`, `review`                                       |
-| `hakula-languages`  | `nix`, `nushell`, `rust`, `shell`, `typescript`                                                        |
-| `hakula-tools`      | `ast-grep`, `browser-debugging`, `cspell`, `disk-cleanup`, `find-docs`, `frontend-design`, `read-pdfs` |
-| `hakula-agents`     | `acp-delegate`, `harness-repair`, `model-delegation`                                                   |
-| `agent-memory`      | `memory-dream`, `memory-migrate`                                                                       |
+| Plugin             | Skills                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `essentials`       | `debug`, `grill-me`, `handoff`, `init`, `insights`, `learn`, `plan`                                    |
+| `hakula-workflow`  | `clean-gone`, `code-layout`, `git-workflow`, `release`, `review`                                       |
+| `hakula-languages` | `nix`, `nushell`, `rust`, `shell`, `typescript`                                                        |
+| `hakula-tools`     | `ast-grep`, `browser-debugging`, `cspell`, `disk-cleanup`, `find-docs`, `frontend-design`, `read-pdfs` |
+| `hakula-agents`    | `acp-delegate`, `harness-repair`, `model-delegation`                                                   |
+| `agent-memory`     | `memory-dream`, `memory-migrate`                                                                       |
 
-`hakula-essentials` is standalone and provides unopinionated general-purpose skills suitable for any user, while `hakula-workflow` and `hakula-agents` encode opinionated conventions and can be installed on demand. Several skills outside `hakula-essentials` refer to each other by name, so install `hakula-workflow` alongside those plugins.
+`essentials` is standalone and provides unopinionated general-purpose skills suitable for any user, while `hakula-workflow` and `hakula-agents` encode opinionated conventions and can be installed on demand. Several skills outside `essentials` refer to each other by name, so install `hakula-workflow` alongside those plugins.
 
 ## Install
 
-When a skill like `init` or `insights` shares a name with a built-in client command, invoke it through the client's plugin or skill syntax, such as `/hakula-essentials:init` in Claude Code or `$init` in Codex.
+When a skill like `init` or `insights` shares a name with a built-in client command, invoke it through the client's plugin or skill syntax, such as `/essentials:init` in Claude Code or `$init` in Codex.
 
 ### Claude Code
 
@@ -31,14 +31,14 @@ Add the marketplace and install a plugin:
 
 ```bash
 claude plugin marketplace add hakulab/plugins
-claude plugin install hakula-essentials@hakula-plugins
+claude plugin install essentials@hakula-plugins
 ```
 
 Fetch marketplace changes and apply them to the installed plugin:
 
 ```bash
 claude plugin marketplace update hakula-plugins
-claude plugin update hakula-essentials@hakula-plugins
+claude plugin update essentials@hakula-plugins
 ```
 
 ### Codex
@@ -47,7 +47,7 @@ Add the marketplace and install a plugin:
 
 ```bash
 codex plugin marketplace add hakulab/plugins
-codex plugin add hakula-essentials@hakula-plugins
+codex plugin add essentials@hakula-plugins
 ```
 
 Fetch marketplace changes and refresh the installed plugins:
@@ -62,7 +62,7 @@ Add the marketplace and install a plugin:
 
 ```bash
 omp plugin marketplace add hakulab/plugins
-omp plugin install hakula-essentials@hakula-plugins
+omp plugin install essentials@hakula-plugins
 ```
 
 Fetch marketplace changes and upgrade the installed plugins:
@@ -74,17 +74,24 @@ omp plugin upgrade
 
 ### oxide-code
 
-oxide-code uses `ox` as its CLI and config directory name. Install skills with one of these approaches:
+oxide-code uses `ox` as its CLI, config, and data directory name. Install a plugin or individual skills with one of these approaches:
 
-- Clone `hakulab/plugins` and add one or more plugin directories to `package_roots` in `${XDG_CONFIG_HOME:-~/.config}/ox/config.toml`, since `ox` discovers `<package_root>/skills` automatically:
+- **Explicit `package_roots`**: Clone `hakulab/plugins` and add one or more plugin directories to `package_roots` in `${XDG_CONFIG_HOME:-~/.config}/ox/config.toml`, since `ox` discovers `<package_root>/skills` and reads each plugin's `package.toml`:
 
   ```toml
-  package_roots = ["/path/to/plugins/plugins/hakula-essentials"]
+  package_roots = ["/path/to/plugins/plugins/essentials"]
   ```
 
-- Link or copy skill directories from `plugins/<plugin>/skills/` into `~/.agents/skills` or `${XDG_CONFIG_HOME:-~/.config}/ox/skills`.
+- **Auto-discovered resource packages**: Each local plugin includes a native `package.toml` manifest, so linking or copying a plugin directory such as `plugins/essentials` into `${XDG_DATA_HOME:-~/.local/share}/ox/packages/<name>` lets `ox` discover it automatically without editing `config.toml`. With Home Manager, link a plugin directory through `xdg.dataFile`:
 
-- Link `inputs.plugins.lib.skills` through Nix, as shown in [Nix](#nix).
+  ```nix
+  xdg.dataFile."ox/packages/essentials" = {
+    source = "${inputs.plugins}/plugins/essentials";
+    recursive = true;
+  };
+  ```
+
+- **Individual skills or Nix `lib.skills`**: Link or copy skill directories from `plugins/<plugin>/skills/` into `~/.agents/skills` or `${XDG_CONFIG_HOME:-~/.config}/ox/skills`, or link `inputs.plugins.lib.skills` through Nix as shown in [Nix](#nix).
 
 ### Nix
 

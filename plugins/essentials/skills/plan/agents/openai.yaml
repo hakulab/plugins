@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Plan'
+  short_description: 'Explore a codebase read-only and draft an implementation brief'
+  default_prompt: 'Use $plan to explore the codebase and draft a plan before editing.'
