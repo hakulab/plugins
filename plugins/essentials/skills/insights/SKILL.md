@@ -26,7 +26,7 @@ Inspect whichever local stores are present and match any harness, date window, o
 
 - **Claude Code**: Read local session transcripts under `~/.claude/projects/` or `$CLAUDE_CONFIG_DIR/projects/`.
 - **Codex**: Read local session transcripts under `~/.codex/sessions/` or `$CODEX_HOME/sessions/`.
-- **OMP**: Read local session transcripts under `~/.omp/agent/sessions/`.
+- **OMP**: Read local session transcripts under `~/.omp/agent/sessions/` or `$PI_CODING_AGENT_DIR/sessions/`.
 - **oxide-code**: Read `${XDG_DATA_HOME:-~/.local/share}/ox/sessions.db` or a user-supplied `--session-db` path, plus optional `stats.db` at `$OX_STATS_DB` or `${XDG_STATE_HOME:-~/.local/state}/ox/stats.db`.
 
 For oxide-code SQLite stores, inspect `sqlite_master` and `PRAGMA table_info(...)` before querying optional tables such as `compactions` and `usage_events` or optional columns such as `display`, `loaded_skills`, and `cost_micros`, since read-only mode cannot run migrations. Query `sessions`, `messages`, and `compactions` in `sessions.db` and `usage_events` in `stats.db`, interpreting `created_at` and `updated_at` as epoch milliseconds. For user messages, prefer non-empty text blocks from the `display.content` JSON block array when `display.kind == "user_prompt"`, falling back to text blocks in `content`.

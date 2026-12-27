@@ -5,9 +5,9 @@
 # ==================================================================================================
 # Checks what installers rely on. Each `SKILL.md` must match its directory name, stay within the
 # Agent Skills description limit, and use valid frontmatter fields. Skill names must be unique
-# across plugins. Local marketplace entries, `plugins/` directories, and `plugin.json` manifests
-# must agree on the plugins with semantic versions, optional `package.toml` manifests must agree
-# with `plugin.json`, and external entries must declare a URL source.
+# across plugins. Local marketplace entries, `plugins/` directories, `plugin.json` manifests, and
+# `package.toml` manifests must agree on the plugins with semantic versions, and external entries
+# must declare a URL source.
 # ==================================================================================================
 
 # --------------------------------------------------------------------------------------------------
@@ -145,7 +145,7 @@ def skill-errors [skill: path]: nothing -> list<string> {
 def package-manifest-errors [plugin_dir: path, plugin_meta: record]: nothing -> list<string> {
   let manifest = ($plugin_dir | path join "package.toml")
   if not ($manifest | path exists) {
-    return []
+    return [$"($manifest): missing"]
   }
   let pkg = try {
     open $manifest
@@ -164,6 +164,18 @@ def package-manifest-errors [plugin_dir: path, plugin_meta: record]: nothing -> 
     })
     (if $pkg.description? != $plugin_meta.description? {
       $"($manifest): description ($pkg.description? | to nuon) differs from plugin.json ($plugin_meta.description? | to nuon)"
+    })
+    (if $pkg.license? != $plugin_meta.license? {
+      $"($manifest): license ($pkg.license? | to nuon) differs from plugin.json ($plugin_meta.license? | to nuon)"
+    })
+    (if $pkg.repository? != $plugin_meta.repository? {
+      $"($manifest): repository ($pkg.repository? | to nuon) differs from plugin.json ($plugin_meta.repository? | to nuon)"
+    })
+    (if "authors" in $pkg and (
+      ($pkg.authors | describe) != "list<string>"
+      or ($pkg.authors | any {|s| $s | str trim | is-empty })
+    ) {
+      $"($manifest): authors must be a list of non-empty strings"
     })
   ]
   | compact
@@ -197,6 +209,9 @@ def plugin-errors [root: path, entry: record]: nothing -> list<string> {
     })
     (if ($meta.version? | describe) != "string" or $meta.version !~ $SEMVER {
       $"($manifest): version is not valid semantic versioning"
+    })
+    (if ($meta.description? | describe) != "string" or ($meta.description | str trim | is-empty) {
+      $"($manifest): description is missing"
     })
     (package-manifest-errors ($root | path join "plugins" $entry.name) $meta)
   ]

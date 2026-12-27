@@ -24,7 +24,7 @@ Skip one-off task context, temporary state, speculative advice, and facts a read
 
 ## Inspect existing homes
 
-Before proposing edits, read the existing instruction files, relevant skills, and stored memories for the affected scope. Check the repository's `AGENTS.md` or `CLAUDE.md` and any convention documents they route to, the project or user skill roots, and any available memory store such as the harness's built-in memory or `agent-memory`.
+Before proposing edits, read the existing instruction files, relevant skills, and stored memories for the affected scope. Check the repository's `AGENTS.md` or `CLAUDE.md` and any convention documents they route to, the project or user skill roots, and any available memory store.
 
 Merge related findings into an existing rule, skill, or memory entry whenever one already owns the topic. Tighten or amend stale guidance so each rule lives in one place without duplication.
 
@@ -34,7 +34,7 @@ Assign each candidate to the narrowest durable destination that matches its scop
 
 - **Repository instructions**: Project-wide commands, invariants, build or test pitfalls, and conventions that apply across tasks go in `AGENTS.md` or the area documentation it routes to.
 - **Skills**: Repeatable multi-step procedures or domain workflows go in a new or updated `SKILL.md` in the appropriate project or user skill directory, following the repository's or harness's skill conventions.
-- **Memory**: User preferences, environment context, and cross-session operational notes go in an available memory store such as the harness's built-in memory or `agent-memory`. When no memory store is available, fall back to the user's global instruction file or a local notes file suited to the harness and scope.
+- **Memory**: User preferences, environment context, and cross-session operational notes go in any available memory store. When no memory store is available, fall back to the user's global instruction file or a local notes file suited to the harness and scope.
 
 Keep every entry concise and actionable. State the goal behind a rule when no automated check enforces it so future sessions can apply it to new cases.
 

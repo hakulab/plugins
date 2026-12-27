@@ -19,7 +19,7 @@ Local plugins in the `hakula-plugins` marketplace live under `plugins/<plugin>/s
 | `hakula-agents`    | `acp-delegate`, `harness-repair`, `model-delegation`                                                   |
 | `agent-memory`     | `memory-dream`, `memory-migrate`                                                                       |
 
-`essentials` is standalone and provides unopinionated general-purpose skills suitable for any user, while `hakula-workflow` and `hakula-agents` encode opinionated conventions and can be installed on demand. Several skills outside `essentials` refer to each other by name, so install `hakula-workflow` alongside those plugins.
+`essentials` is standalone and provides unopinionated general-purpose skills suitable for any user, while the `hakula-*` plugins encode opinionated conventions and can be installed on demand. Several skills in the `hakula-*` plugins refer to `hakula-workflow` skills by name, so install `hakula-workflow` alongside any other `hakula-*` plugin.
 
 ## Install
 
