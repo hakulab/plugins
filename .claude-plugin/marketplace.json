@@ -3,6 +3,7 @@
   "description": "Hakula's agent plugins",
   "owner": { "name": "Hakula", "url": "https://hakula.xyz" },
   "plugins": [
+    { "name": "hakula-essentials", "source": "./plugins/hakula-essentials" },
     { "name": "hakula-workflow", "source": "./plugins/hakula-workflow" },
     { "name": "hakula-languages", "source": "./plugins/hakula-languages" },
     { "name": "hakula-tools", "source": "./plugins/hakula-tools" },
