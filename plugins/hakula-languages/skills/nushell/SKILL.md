@@ -119,7 +119,11 @@ These traps assume the Nushell Book's [Thinking in Nu](https://www.nushell.sh/bo
 
 ## Testing
 
-Test a script with `std/assert` when its output is easy to get subtly wrong. Drive it the way its caller does, and skip tests that only restate the code or require the external tools the script exists to call. Run an entry script through `^$nu.current-exe`, which names the running Nushell binary, so the script runs on the same Nushell as its test.
+Scope `.test.nu` suites to non-trivial logic, and verify modules and scripts the way callers use them.
+
+- **When to test**: reserve `.test.nu` suites for modules and scripts with non-trivial state machines, parsing, data invariants, or security invariants.
+- **What to skip**: thin wrappers around external commands and one-shot glue scripts take no `.test.nu` files or command stubs, and modifying or extending one does not justify backfilling tests unless the change introduces non-trivial state, parsing, or a data or security invariant. Validate them with `nu --ide-check` and a real run, and prefer a short shell wrapper when Nushell adds nothing.
+- **How to test**: drive a tested module or script the way its caller does, and assert observable outcomes with `std/assert` without using stubs to pin the flags passed to external commands. Run an entry script through `^$nu.current-exe`, which names the running Nushell binary, so the script runs on the same Nushell as its test.
 
 ### Files and assertions
 
