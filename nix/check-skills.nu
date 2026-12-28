@@ -81,6 +81,74 @@ def is-external [entry: record]: nothing -> bool {
 # --------------------------------------------------------------------------------------------------
 # Checks
 # --------------------------------------------------------------------------------------------------
+def package-manifest-errors [plugin_dir: path, plugin_meta: record]: nothing -> list<string> {
+  let manifest = ($plugin_dir | path join "package.toml")
+  if not ($manifest | path exists) {
+    return [$"($manifest): missing"]
+  }
+  let pkg = (open $manifest)
+  let parity = {|field|
+    let actual = ($pkg | get -o $field)
+    let expected = ($plugin_meta | get -o $field)
+    if $actual != $expected {
+      $"($manifest): ($field) ($actual | to nuon) differs from plugin.json ($expected | to nuon)"
+    }
+  }
+  [
+    (do $parity "name")
+    (do $parity "version")
+    (do $parity "description")
+    (if "authors" in $pkg and (
+      ($pkg.authors | describe) != "list<string>"
+      or ($pkg.authors | any {|s| $s | str trim | is-empty })
+    ) {
+      $"($manifest): authors must be a non-empty list of non-empty strings"
+    })
+    (do $parity "repository")
+    (do $parity "license")
+  ]
+  | compact
+}
+
+def plugin-errors [root: path, entry: record]: nothing -> list<string> {
+  if (is-external $entry) {
+    let src = $entry.source
+    let valid = (
+      $src.source? == "url"
+      and ($src.url? | describe) == "string"
+      and ($src.url | str trim | is-not-empty)
+    )
+    if not $valid {
+      return [$"marketplace.json: ($entry.name) has invalid external source ($src | to nuon)"]
+    }
+    return []
+  }
+  let source = $"./plugins/($entry.name)"
+  let plugin_dir = ($root | path join "plugins" $entry.name)
+  let manifest = ($plugin_dir | path join ".claude-plugin/plugin.json")
+  if not ($manifest | path exists) {
+    return [$"($manifest): missing"]
+  }
+  let meta = (open $manifest)
+  [
+    (if $entry.source != $source {
+      $"marketplace.json: ($entry.name) has source ($entry.source | to nuon), expected ($source)"
+    })
+    (if $meta.name? != $entry.name {
+      $"($manifest): name differs from its marketplace entry ($entry.name)"
+    })
+    (if ($meta.version? | describe) != "string" or $meta.version !~ $SEMVER {
+      $"($manifest): version is not valid semantic versioning"
+    })
+    (if ($meta.description? | describe) != "string" or ($meta.description | str trim | is-empty) {
+      $"($manifest): description is missing"
+    })
+    (package-manifest-errors $plugin_dir $meta)
+  ]
+  | flatten
+  | compact
+}
+
 def matcher-errors [file: path, key: string, val: any]: nothing -> list<string> {
   if ($val | describe) != "list<string>" or ($val | any {|s| $s | str trim | is-empty }) {
     return [$"($file): ($key) must be a non-empty list of non-empty strings"]
@@ -137,83 +205,6 @@ def skill-errors [skill: path]: nothing -> list<string> {
     ) {
       $"($file): on-match must be one of ($VALID_MATCH_MODES | str join ', ')"
     })
-  ]
-  | flatten
-  | compact
-}
-
-def package-manifest-errors [plugin_dir: path, plugin_meta: record]: nothing -> list<string> {
-  let manifest = ($plugin_dir | path join "package.toml")
-  if not ($manifest | path exists) {
-    return [$"($manifest): missing"]
-  }
-  let pkg = try {
-    open $manifest
-  } catch {|err|
-    return [$"($manifest): ($err.msg)"]
-  }
-  if not ($pkg | describe | str starts-with "record") {
-    return [$"($manifest): manifest is not a table"]
-  }
-  [
-    (if $pkg.name? != $plugin_meta.name? {
-      $"($manifest): name ($pkg.name? | to nuon) differs from plugin.json ($plugin_meta.name? | to nuon)"
-    })
-    (if $pkg.version? != $plugin_meta.version? {
-      $"($manifest): version ($pkg.version? | to nuon) differs from plugin.json ($plugin_meta.version? | to nuon)"
-    })
-    (if $pkg.description? != $plugin_meta.description? {
-      $"($manifest): description ($pkg.description? | to nuon) differs from plugin.json ($plugin_meta.description? | to nuon)"
-    })
-    (if $pkg.license? != $plugin_meta.license? {
-      $"($manifest): license ($pkg.license? | to nuon) differs from plugin.json ($plugin_meta.license? | to nuon)"
-    })
-    (if $pkg.repository? != $plugin_meta.repository? {
-      $"($manifest): repository ($pkg.repository? | to nuon) differs from plugin.json ($plugin_meta.repository? | to nuon)"
-    })
-    (if "authors" in $pkg and (
-      ($pkg.authors | describe) != "list<string>"
-      or ($pkg.authors | any {|s| $s | str trim | is-empty })
-    ) {
-      $"($manifest): authors must be a list of non-empty strings"
-    })
-  ]
-  | compact
-}
-
-def plugin-errors [root: path, entry: record]: nothing -> list<string> {
-  if (is-external $entry) {
-    let src = $entry.source
-    let valid = (
-      $src.source? == "url"
-      and ($src.url? | describe) == "string"
-      and ($src.url | str trim | is-not-empty)
-    )
-    if not $valid {
-      return [$"marketplace.json: ($entry.name) has invalid external source ($src | to nuon)"]
-    }
-    return []
-  }
-  let source = $"./plugins/($entry.name)"
-  let manifest = ($root | path join "plugins" $entry.name ".claude-plugin/plugin.json")
-  if not ($manifest | path exists) {
-    return [$"($manifest): missing"]
-  }
-  let meta = (open $manifest)
-  [
-    (if $entry.source != $source {
-      $"marketplace.json: ($entry.name) has source ($entry.source | to nuon), expected ($source)"
-    })
-    (if $meta.name? != $entry.name {
-      $"($manifest): name differs from its marketplace entry ($entry.name)"
-    })
-    (if ($meta.version? | describe) != "string" or $meta.version !~ $SEMVER {
-      $"($manifest): version is not valid semantic versioning"
-    })
-    (if ($meta.description? | describe) != "string" or ($meta.description | str trim | is-empty) {
-      $"($manifest): description is missing"
-    })
-    (package-manifest-errors ($root | path join "plugins" $entry.name) $meta)
   ]
   | flatten
   | compact

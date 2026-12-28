@@ -1,6 +1,6 @@
 name = "hakula-workflow"
 version = "3.4.2"
 description = "Git, release, review, and code-layout conventions for coding agents"
-license = "MIT"
 authors = ["hakulab"]
 repository = "https://github.com/hakulab/plugins"
+license = "MIT"
