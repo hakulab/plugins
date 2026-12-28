@@ -1,6 +1,6 @@
 name = "hakula-agents"
 version = "2.0.3"
 description = "Shared delegation guidance and harness repair for coding agents"
-license = "MIT"
 authors = ["hakulab"]
 repository = "https://github.com/hakulab/plugins"
+license = "MIT"

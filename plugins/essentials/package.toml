@@ -1,6 +1,6 @@
 name = "essentials"
 version = "1.1.0"
 description = "Debugging, planning, design interrogation, session handoff, project onboarding, learning, and workflow insights for coding agents"
-license = "MIT"
 authors = ["hakulab"]
 repository = "https://github.com/hakulab/plugins"
+license = "MIT"
