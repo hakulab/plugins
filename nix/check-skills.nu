@@ -86,11 +86,7 @@ def package-manifest-errors [plugin_dir: path, plugin_meta: record]: nothing -> 
   if not ($manifest | path exists) {
     return [$"($manifest): missing"]
   }
-  let pkg = try {
-    open $manifest
-  } catch {|err|
-    return [$"($manifest): ($err.rendered)"]
-  }
+  let pkg = (open $manifest)
   let parity = {|field|
     let actual = ($pkg | get -o $field)
     let expected = ($plugin_meta | get -o $field)
@@ -133,14 +129,7 @@ def plugin-errors [root: path, entry: record]: nothing -> list<string> {
   if not ($manifest | path exists) {
     return [$"($manifest): missing"]
   }
-  let meta = try {
-    open $manifest
-  } catch {|err|
-    return [$"($manifest): ($err.rendered)"]
-  }
-  if not ($meta | describe | str starts-with "record") {
-    return [$"($manifest): manifest is not a JSON object"]
-  }
+  let meta = (open $manifest)
   [
     (if $entry.source != $source {
       $"marketplace.json: ($entry.name) has source ($entry.source | to nuon), expected ($source)"
