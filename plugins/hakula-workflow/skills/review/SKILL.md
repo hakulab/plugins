@@ -119,9 +119,9 @@ Each reviewer loads this skill, reviews only its assigned lenses without further
 
 ### Merge and verify findings
 
-The coordinator merges reports across lenses and slices, maps usability categories to [severity levels](#classify-findings), and deduplicates findings. Resolve conflicting recommendations against the evidence. For example, preserve a necessary guard when a style suggestion would remove it. Treat cross-model or external reviewer output as an advisory reference, filtering out over-defensive safeguards and speculative boilerplate against the loaded design rules.
+The coordinator merges reports across lenses and slices, maps usability categories to [severity levels](#classify-findings), and deduplicates findings. Resolve conflicts between lenses on the evidence, giving Lens 2 (Simplicity, Design & Altitude) more weight during triage. Favor simple fixes that eliminate duplicated logic. Reject speculative safeguards, redundant wrappers, and workarounds that merely satisfy a rule, while preserving necessary correctness and security checks. Treat cross-model or external reviewer output as an advisory reference, filtering out over-defensive safeguards and speculative boilerplate against the loaded design rules.
 
-In Fix mode, and in a re-review the user asks for, cover the whole changed construct and its surroundings again.
+In Fix mode and on user-requested re-reviews, revisit the whole changed construct and its surroundings. After fixes for any other lens's findings, include Lens 2 in every follow-up pass to catch added complexity, even if the initial review omitted Lens 2.
 
 The coordinator verifies each candidate finding and its quoted evidence before presenting one unified report per target:
 
@@ -153,7 +153,7 @@ Each finding needs a `file:line` reference, the triggering condition, the result
 ## Choose the mode
 
 - **Review (default)**: Report findings without editing files, committing, or posting comments. Post PR / MR comments only when asked.
-- **Fix**: Resolve every verified finding in the same round, including Suggestions and pre-existing issues around a diff, without deferring any to follow-up PRs or TODOs. Fix findings specific to a PR on its branch, and put pre-existing issues and repository-review fixes in scoped PRs / MRs. Resolve design questions from first principles and record each decision with its rationale in the PR / MR description. Rerun checks and re-review until no findings remain, then commit and publish through `git-workflow`.
+- **Fix**: Resolve every verified finding in the same round, including Suggestions and pre-existing issues around a diff, without deferring any to follow-up PRs or TODOs. Fix findings specific to a PR on its branch, and put pre-existing issues and repository-review fixes in scoped PRs / MRs. Resolve design questions from first principles and record each decision with its rationale in the PR / MR description. Rerun checks and [re-review](#merge-and-verify-findings) until no findings remain, then commit and publish through `git-workflow`.
 - **Merge**: Once no findings remain, merge each reviewed PR / MR through `git-workflow`, which hands the merge to the `operator` agent when one is available, quoting the user's review-and-merge request verbatim as the approval. Then update pins or submodules that track the merged commit, and clean up as the `git-workflow` skill's Cleanup section describes.
 
 ## Report
