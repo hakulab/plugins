@@ -1,5 +1,5 @@
 name = "hakula-workflow"
-version = "3.4.2"
+version = "3.4.3"
 description = "Git, release, review, and code-layout conventions for coding agents"
 authors = ["hakulab"]
 repository = "https://github.com/hakulab/plugins"
