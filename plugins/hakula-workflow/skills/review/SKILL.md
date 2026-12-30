@@ -63,12 +63,14 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
 
    - **Idioms and existing primitives**: Non-idiomatic language or standard library use, and handwritten logic that a dependency, framework primitive, or established library already provides.
 
-   - **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom, and name the root cause and the fix at the layer that owns it. Flag workarounds that get checks passing:
+   - **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom. Flag workarounds that get checks passing:
 
      - Skipped, ignored, or platform-gated tests that could be made hermetic
      - Retries or sleeps
      - Suppressions that hide real problems (`|| true`, `continue-on-error`, ignore and allowlist entries)
      - Special cases for specific commits or data
+
+     Name the root cause and the fix at the layer that owns it.
 
    - **Mechanical rule compliance**: Flag formatting distortions, redundant wrappers, or extra workarounds introduced to satisfy a literal reading of a convention or silence a lint when a simpler idiomatic form exists.
 
