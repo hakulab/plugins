@@ -42,25 +42,52 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
 1. **Correctness, Types & Security**
 
    - **Correctness and error handling**: Broken assumptions across callers and state transitions, silent or overly broad error catches, and fallbacks that hide failures.
+
    - **Types, invariants, and API surface**: Invalid states the API permits, construction paths that bypass invariants, and visibility broader than callers need. When Lens 5 is inactive, check whether changed contracts make existing documentation inaccurate.
+
    - **Security and secrets**: Secret exposure, authorization boundaries, injection from untrusted input, and destructive behavior.
+
    - **Removed behavior**: For each deleted or moved line, name the invariant it upheld and identify what upholds it now.
-   - **Dependencies, CI, release, and deployment**: Dependency downgrades, dropped build outputs, and versions or pins that drift between packages and downstream consumers. Exercise the affected build, packaging, and publish paths without relying on stubbed tests. For a deployed site, check the preview deployment before merge and production after it.
+
+   - **Dependencies, CI, release, and deployment**
+
+     - Check for dependency downgrades, dropped build outputs, and versions or pins that drift between packages and downstream consumers.
+     - Exercise the affected build, packaging, and publish paths without relying on stubbed tests.
+     - For a deployed site, check the preview deployment before merge and production after it.
 
 2. **Simplicity, Design & Altitude**
 
    - **Simplicity**: Unnecessary abstractions, speculative configurability, passthrough or derivable arguments, hard-coded values that belong in configuration or an input, dead code, and logic with a shorter idiomatic form.
+
    - **DRY**: Logic duplicated across modules or related repositories that an extraction would remove.
+
    - **Idioms and existing primitives**: Non-idiomatic language or standard library use, and handwritten logic that a dependency, framework primitive, or established library already provides.
-   - **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom. Flag workarounds that get checks passing: skipped, ignored, or platform-gated tests that could be made hermetic, retries or sleeps, suppressions that hide real problems (`|| true`, `continue-on-error`, ignore and allowlist entries), and special cases for specific commits or data. Name the root cause and the fix at the layer that owns it.
+
+   - **Altitude**: Check whether a fix addresses the root cause at the right depth or only patches a symptom. Flag workarounds that get checks passing:
+
+     - Skipped, ignored, or platform-gated tests that could be made hermetic
+     - Retries or sleeps
+     - Suppressions that hide real problems (`|| true`, `continue-on-error`, ignore and allowlist entries)
+     - Special cases for specific commits or data
+
+     Name the root cause and the fix at the layer that owns it.
+
    - **Mechanical rule compliance**: Flag formatting distortions, redundant wrappers, or extra workarounds introduced to satisfy a literal reading of a convention or silence a lint when a simpler idiomatic form exists.
 
 3. **Conventions, Layout & Comments**
 
    - **Conventions**: Check the complete changed construct against the loaded rules. Leave checks assigned to other lenses to their owners.
+
    - **Cross-file consistency**: Parallel types, files, and modules that differ in structure, naming, ordering, or derived traits.
+
    - **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly. In encrypted SOPS YAML files, check plaintext-visible key ordering without decrypting values.
-   - **Comments and docstrings**: Check line wrapping and section banners. Flag stale comments, code restatements, change history, and explanations that exceed the constraint they describe. Apply the writing rules, including those on parenthetical enumerations and hard-coded volatile counts.
+
+   - **Comments and docstrings**
+
+     - Check line wrapping and section banners.
+     - Flag stale comments, code restatements, change history, and explanations that exceed the constraint they describe.
+     - Flag numbered step or case comments in code and tests, since sequence numbers create renumbering churn and silently go stale when a step or case is inserted, removed, or reordered. Keep any non-obvious constraint unnumbered, and split independent test scenarios into separate tests.
+     - Apply the writing rules, including those on parenthetical enumerations and hard-coded volatile counts.
 
 4. **Tests**
 
@@ -72,7 +99,13 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
 5. **Documentation & Prose**
 
    - **Accuracy**: Check README feature lists, roadmaps, layout trees, guides, usage instructions, and reference documentation against the implementation. Verify reference links and their targets.
-   - **Scope**: Check that documentation describes steady-state behavior. Flag change history, implementation details in user-facing docs, and entries that outgrow their siblings. Flag reference documentation and crate or module headers that restate struct fields, enum variants, method inventories, manifest or dependency lists, or internal steps inferable from canonical source files.
+
+   - **Scope**
+
+     - Check that documentation describes steady-state behavior.
+     - Flag change history, implementation details in user-facing docs, and entries that outgrow their siblings.
+     - Flag reference documentation and crate or module headers that restate struct fields, enum variants, method inventories, manifest or dependency lists, or internal steps inferable from canonical source files.
+
    - **Writing rules**: Check documentation and user-facing text for stale or redundant explanations, hard-coded volatile counts, and parenthetical enumerations that restate fields, methods, variants, or inferable examples. Apply the project's writing and reference-link conventions.
 
 6. **Global / Cross-Boundary**
