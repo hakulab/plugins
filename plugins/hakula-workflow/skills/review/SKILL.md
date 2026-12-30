@@ -60,7 +60,7 @@ Skip a specialist lens when it has nothing to check in the target or slice. A be
    - **Conventions**: Check the complete changed construct against the loaded rules. Leave checks assigned to other lenses to their owners.
    - **Cross-file consistency**: Parallel types, files, and modules that differ in structure, naming, ordering, or derived traits.
    - **Ordering and grouping**: The order of fields, parameters, match arms, imports, tests, sections, and documentation bullets, and their blank-line grouping, judged by semantic relationships and project conventions with alphabetical order as the fallback. Reviews often miss this, so check every changed group explicitly. In encrypted SOPS YAML files, check plaintext-visible key ordering without decrypting values.
-   - **Comments and docstrings**: Check line wrapping and section banners. Flag stale comments, code restatements, change history, and explanations that exceed the constraint they describe. Apply the writing rules, including those on parenthetical enumerations and hard-coded volatile counts.
+   - **Comments and docstrings**: Check line wrapping and section banners. Flag stale comments, code restatements, change history, and explanations that exceed the constraint they describe. Flag numbered step or case comments (such as `// 1.`, `// 2.`, `// Step 1`, `// Case 1`) in code and tests because sequence numbers create renumbering churn and silently go stale when a step or case is inserted, removed, or reordered. Keep any non-obvious constraint unnumbered, and split independent test scenarios into separate tests. Apply the writing rules, including those on parenthetical enumerations and hard-coded volatile counts.
 
 4. **Tests**
 
