@@ -21,8 +21,8 @@ Read the repository's release contract, such as `RELEASING.md` or `docs/releasin
 
 Read PR descriptions when their titles leave the effect unclear.
 
-- Preserve release history. Add the section in the release PR, fold Unreleased into it, and retain existing curated sections and compare links.
-- For a stable release, start from its curated prerelease sections and add subsequent changes, preserving entries the draft's commit filter omits.
+- Preserve release history. Add the section in the release PR, fold Unreleased into it, and retain existing stable release sections, active prerelease sections for an unreleased version, and their compare links.
+- For a stable release, consolidate that version's curated prerelease sections (such as `alpha`, `beta`, or `rc`) with subsequent changes into the single stable section, preserving entries the draft's commit filter omits. Remove those superseded prerelease sections and their compare links from the changelog, since their published release pages and Git history remain preserved.
 - Explain what users can do, what no longer breaks, what works differently, and required migration steps. Include only effects supported by the changes.
 - Merge entries for one user-visible change, preserving every PR link. Fold fixes to a feature introduced in this release into that feature's entry.
 - Preserve scope labels and the main change's scope. Split unrelated effects into separate entries.
