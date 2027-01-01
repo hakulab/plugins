@@ -1,5 +1,5 @@
 name = "hakula-languages"
-version = "2.1.5"
+version = "2.1.6"
 description = "Nix, Nushell, Rust, Shell, and TypeScript conventions for coding agents"
 authors = ["hakulab"]
 repository = "https://github.com/hakulab/plugins"
