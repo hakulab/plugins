@@ -142,7 +142,7 @@ Scope `.test.nu` suites to non-trivial logic, and verify modules and scripts the
 
 ### Test runners
 
-Use the repository's declared test runner and read its maintained guide for test discovery, process isolation, stubs and shared helpers, scratch space, and failure reporting. Repositories using devkit's `nu-test` follow its [runner guide](https://github.com/hakulab/devkit/blob/v12/docs/nu-test.md).
+Use the repository's declared test runner and read its maintained guide for test discovery, process isolation, stubs and shared helpers, scratch space, and failure reporting. Repositories using devkit's `nu-test` follow its [runner guide](https://github.com/hakulab/devkit/blob/v13/docs/nu-test.md).
 
 ## Linting
 
