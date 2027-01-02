@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Agent Garbage Collection'
+  short_description: 'Reclaim ephemeral coding-agent state and prune stale workspace entries'
+  default_prompt: 'Use $agent-gc to audit assistant state and safely reclaim ephemeral space.'

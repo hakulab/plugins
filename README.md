@@ -16,7 +16,7 @@ Local plugins in the `hakula-plugins` marketplace live under `plugins/<plugin>/s
 | `hakula-workflow`  | `clean-gone`, `code-layout`, `git-workflow`, `release`, `review`                                       |
 | `hakula-languages` | `nix`, `nushell`, `rust`, `shell`, `typescript`                                                        |
 | `hakula-tools`     | `ast-grep`, `browser-debugging`, `cspell`, `disk-cleanup`, `find-docs`, `frontend-design`, `read-pdfs` |
-| `hakula-agents`    | `acp-delegate`, `harness-repair`, `model-delegation`                                                   |
+| `hakula-agents`    | `acp-delegate`, `agent-gc`, `harness-repair`, `model-delegation`                                       |
 | `agent-memory`     | `memory-dream`, `memory-migrate`                                                                       |
 
 `essentials` is standalone and provides unopinionated general-purpose skills suitable for any user, while the `hakula-*` plugins encode opinionated conventions and can be installed on demand. Several skills in the `hakula-*` plugins refer to `hakula-workflow` skills by name, so install `hakula-workflow` alongside any other `hakula-*` plugin.
