@@ -8,6 +8,12 @@
 # read-only dry-run unless `--apply` is passed.
 # ==================================================================================================
 
+const EMPTY_DELTA = {
+  removed: []
+  retained: []
+  updated: null
+}
+
 # --------------------------------------------------------------------------------------------------
 # Helpers
 # --------------------------------------------------------------------------------------------------
@@ -21,34 +27,22 @@ def is-json-list [val: any]: nothing -> bool {
 }
 
 def read-json-object [path: path]: nothing -> record {
-  let text = (open --raw $path | into string)
-  let data = ($text | from json)
-  if not (is-record $data) {
-    error make {msg: $"($path): expected top-level JSON object"}
-  }
+  let data = (open --raw $path | into string | from json)
+  if not (is-record $data) { error make {msg: $"($path): expected top-level JSON object"} }
   $data
 }
 
-def parse-exclude-prefixes [raw: string]: nothing -> list<string> {
-  $raw
-  | split row ","
-  | each {|prefix| $prefix | str trim }
-  | where {|prefix| $prefix | is-not-empty }
-}
-
-def is-excluded [path: string, prefixes: list<string>]: nothing -> bool {
-  $prefixes | any {|prefix|
-    let bare = ($prefix | str trim --right --char "/")
-    ($path | str starts-with $prefix) or (($bare | is-not-empty) and $path == $bare)
-  }
-}
-
 def is-stale [path: string, prefixes: list<string>]: nothing -> bool {
-  (
-    ($path | str starts-with "/")
-    and (not (is-excluded $path $prefixes))
-    and (not ($path | path exists))
+  if not ($path | str starts-with "/") { return false }
+  # Check exclusions before `path exists` so unmounted or hung mount prefixes are never stat'd.
+  let excluded = (
+    $prefixes
+    | any {|prefix|
+      let bare = ($prefix | str trim --right --char "/")
+      ($path | str starts-with $prefix) or (($bare | is-not-empty) and $path == $bare)
+    }
   )
+  (not $excluded) and (not ($path | path exists))
 }
 
 # --------------------------------------------------------------------------------------------------
@@ -56,76 +50,37 @@ def is-stale [path: string, prefixes: list<string>]: nothing -> bool {
 # --------------------------------------------------------------------------------------------------
 def plan-claude [path: path, prefixes: list<string>]: nothing -> record {
   let data = (read-json-object $path)
-  if ("projects" not-in $data) or not (is-record $data.projects) {
-    return {
-      kind: "claude"
-      rel_path: ".claude.json"
-      path: $path
-      removed: []
-      retained: []
-      updated: null
-    }
-  }
+  if not (is-record $data.projects?) { return $EMPTY_DELTA }
 
   let keys = ($data.projects | columns)
   let removed = ($keys | where {|key| is-stale $key $prefixes })
   let retained = ($keys | where {|key| not (is-stale $key $prefixes) })
-  let updated = (
-    if ($removed | is-empty) {
-      null
-    } else {
-      $data
-      | upsert projects ($data.projects | reject ...$removed)
-      | to json --indent 2
-      | $"($in)\n"
-    }
-  )
-
+  let updated = if ($removed | is-not-empty) {
+    $data
+    | upsert projects ($data.projects | reject ...$removed)
+    | to json --indent 2
+    | $"($in)\n"
+  }
   {
-    kind: "claude"
-    rel_path: ".claude.json"
-    path: $path
     removed: $removed
     retained: $retained
     updated: $updated
   }
 }
 
-def parse-toml-header [line: string]: nothing -> oneof<record, nothing> {
-  if $line !~ '^\s*\[' {
-    return null
-  }
+def toml-header [line: string]: nothing -> oneof<record, nothing> {
+  if $line !~ '^\s*\[' { return null }
   let parsed = (try { $line | from toml } catch { null })
-  if $parsed != null and (is-record $parsed) { $parsed } else { null }
-}
-
-def codex-project-path [header: record]: nothing -> oneof<string, nothing> {
-  if "projects" not-in $header {
-    return null
-  }
-  let projects = $header.projects
-  if (is-record $projects) and ($projects | columns | length) == 1 {
-    $projects | columns | first
-  } else {
-    null
-  }
+  if (is-record $parsed) { $parsed }
 }
 
 def flush-pending [kept: list<string>, pending: list<string>]: nothing -> list<string> {
-  if ($pending | is-empty) {
-    return $kept
-  }
-  let needs_sep = (
-    ($kept | is-not-empty)
-    and not ($kept | last | str trim | is-empty)
-  )
+  if ($pending | is-empty) { return $kept }
+  let sep = (($kept | is-not-empty) and not ($kept | last | str trim | is-empty))
   if ($pending | any {|line| $line | str trim | str starts-with "#" }) {
-    let lead = (
-      if $needs_sep and ($pending | first | str trim | is-empty) { [""] } else { [] }
-    )
-    let tail = ($pending | skip while {|line| $line | str trim | is-empty })
-    $kept | append $lead | append $tail
-  } else if $needs_sep {
+    let lead = if $sep and ($pending | first | str trim | is-empty) { [""] } else { [] }
+    $kept | append $lead | append ($pending | skip while {|line| $line | str trim | is-empty })
+  } else if $sep {
     $kept | append ""
   } else {
     $kept
@@ -134,10 +89,7 @@ def flush-pending [kept: list<string>, pending: list<string>]: nothing -> list<s
 
 def plan-codex [path: path, prefixes: list<string>]: nothing -> record {
   let text = (open --raw $path | into string)
-  let parsed = ($text | from toml)
-  if not (is-record $parsed) {
-    error make {msg: $"($path): expected TOML document"}
-  }
+  let _ = ($text | from toml)
 
   mut kept: list<string> = []
   mut pending: list<string> = []
@@ -146,17 +98,18 @@ def plan-codex [path: path, prefixes: list<string>]: nothing -> record {
   mut retained: list<string> = []
 
   for line in ($text | lines) {
-    let header = (parse-toml-header $line)
+    let header = (toml-header $line)
     if $header != null {
-      let project_path = (codex-project-path $header)
-      if $project_path != null and (is-stale $project_path $prefixes) {
-        $removed = ($removed | append $project_path)
+      let projects = $header.projects?
+      let proj = if (is-record $projects) and ($projects | columns | length) == 1 {
+        $projects | columns | first
+      }
+      if $proj != null and (is-stale $proj $prefixes) {
+        $removed = ($removed | append $proj)
         $skipping = true
         $pending = []
       } else {
-        if $project_path != null {
-          $retained = ($retained | append $project_path)
-        }
+        if $proj != null { $retained = ($retained | append $proj) }
         if $skipping {
           $kept = (flush-pending $kept $pending)
           $pending = []
@@ -166,10 +119,10 @@ def plan-codex [path: path, prefixes: list<string>]: nothing -> record {
       }
     } else if $skipping {
       let trimmed = ($line | str trim)
-      if ($trimmed | is-empty) or ($trimmed | str starts-with "#") {
-        $pending = ($pending | append $line)
+      $pending = if ($trimmed | is-empty) or ($trimmed | str starts-with "#") {
+        $pending | append $line
       } else {
-        $pending = []
+        []
       }
     } else {
       $kept = ($kept | append $line)
@@ -177,73 +130,39 @@ def plan-codex [path: path, prefixes: list<string>]: nothing -> record {
   }
 
   let removed_uniq = ($removed | uniq)
-  let retained_uniq = ($retained | uniq)
-  let updated = (
-    if ($removed_uniq | is-empty) {
-      null
+  let updated = if ($removed_uniq | is-not-empty) {
+    let final = if $skipping {
+      $kept | reverse | skip while {|line| $line | str trim | is-empty } | reverse
     } else {
-      if $skipping {
-        while ($kept | is-not-empty) and ($kept | last | str trim | is-empty) {
-          $kept = ($kept | drop 1)
-        }
-      }
-      if ($kept | is-empty) {
-        ""
-      } else {
-        let body = ($kept | str join "\n")
-        if ($text | str ends-with "\n") { $"($body)\n" } else { $body }
-      }
+      $kept
     }
-  )
-
+    if ($final | is-empty) {
+      ""
+    } else {
+      $"($final | str join "\n")(if ($text | str ends-with "\n") { "\n" } else { "" })"
+    }
+  }
   {
-    kind: "codex"
-    rel_path: ".codex/config.toml"
-    path: $path
     removed: $removed_uniq
-    retained: $retained_uniq
+    retained: ($retained | uniq)
     updated: $updated
   }
 }
 
 def plan-gemini [path: path, prefixes: list<string>]: nothing -> record {
   let data = (read-json-object $path)
-  if ("trustedWorkspaces" not-in $data) or not (is-json-list $data.trustedWorkspaces) {
-    return {
-      kind: "gemini"
-      rel_path: ".gemini/antigravity-cli/settings.json"
-      path: $path
-      removed: []
-      retained: []
-      updated: null
-    }
+  if not (is-json-list $data.trustedWorkspaces?) { return $EMPTY_DELTA }
+
+  let stale = {|entry| ($entry | describe) == "string" and (is-stale $entry $prefixes) }
+  let removed = ($data.trustedWorkspaces | where $stale)
+  let retained = ($data.trustedWorkspaces | where {|entry| not (do $stale $entry) })
+  let updated = if ($removed | is-not-empty) {
+    $data
+    | upsert trustedWorkspaces $retained
+    | to json --indent 2
+    | $"($in)\n"
   }
-
-  mut removed: list<string> = []
-  mut retained: list<any> = []
-  for entry in $data.trustedWorkspaces {
-    if ($entry | describe) == "string" and (is-stale $entry $prefixes) {
-      $removed = ($removed | append $entry)
-    } else {
-      $retained = ($retained | append $entry)
-    }
-  }
-
-  let updated = (
-    if ($removed | is-empty) {
-      null
-    } else {
-      $data
-      | upsert trustedWorkspaces $retained
-      | to json --indent 2
-      | $"($in)\n"
-    }
-  )
-
   {
-    kind: "gemini"
-    rel_path: ".gemini/antigravity-cli/settings.json"
-    path: $path
     removed: $removed
     retained: $retained
     updated: $updated
@@ -251,226 +170,171 @@ def plan-gemini [path: path, prefixes: list<string>]: nothing -> record {
 }
 
 def plan-targets [home_dir: path, prefixes: list<string>]: nothing -> list<record> {
-  let claude_path = ($home_dir | path join ".claude.json")
-  let codex_path = ($home_dir | path join ".codex/config.toml")
-  let gemini_path = ($home_dir | path join ".gemini/antigravity-cli/settings.json")
-
   [
-    (if ($claude_path | path exists) { plan-claude $claude_path $prefixes })
-    (if ($codex_path | path exists) { plan-codex $codex_path $prefixes })
-    (if ($gemini_path | path exists) { plan-gemini $gemini_path $prefixes })
+    [kind rel_path];
+    ["claude" ".claude.json"]
+    ["codex" ".codex/config.toml"]
+    ["gemini" ".gemini/antigravity-cli/settings.json"]
   ]
+  | each {|target|
+    let path = ($home_dir | path join $target.rel_path)
+    if ($path | path exists) {
+      let delta = match $target.kind {
+        "claude" => { plan-claude $path $prefixes }
+        "codex" => { plan-codex $path $prefixes }
+        "gemini" => { plan-gemini $path $prefixes }
+      }
+      $target | insert path $path | merge $delta
+    }
+  }
   | compact
 }
 
 # --------------------------------------------------------------------------------------------------
 # Transactions
 # --------------------------------------------------------------------------------------------------
-def write-atomic [path: path, content: string]: nothing -> nothing {
-  let tmp = (mktemp -t "prune-workspaces.XXXXXX" --tmpdir-path ($path | path dirname))
+def replace-atomic [target: path, source: path, content?: string]: nothing -> nothing {
+  let tmp = (mktemp -t "prune-workspaces.XXXXXX" --tmpdir-path ($target | path dirname))
   try {
-    ^cp -p $path $tmp
-    $content | save --force $tmp
-    mv --force $tmp $path
+    ^cp -p $source $tmp
+    if $content != null { $content | save -rf $tmp }
+    mv -f $tmp $target
   } catch {|err|
-    rm --force $tmp
-    error make {msg: $"failed to write ($path): ($err.msg)"}
+    rm -f $tmp
+    error make {msg: $"failed to write ($target): ($err.msg)"}
   }
 }
 
 def verify-plan [plan: record]: nothing -> nothing {
-  match $plan.kind {
-    "claude" => {
-      let parsed = (read-json-object $plan.path)
-      if ("projects" not-in $parsed) or not (is-record $parsed.projects) {
-        error make {msg: $"($plan.path): verification failed, missing projects object"}
-      }
-      if ($plan.removed | any {|key| $key in $parsed.projects }) {
-        error make {msg: $"($plan.path): verification failed, stale project still present"}
-      }
-      if ($plan.retained | any {|key| $key not-in $parsed.projects }) {
-        error make {msg: $"($plan.path): verification failed, retained project missing"}
-      }
-    }
-
+  let entries = match $plan.kind {
+    "claude" => { (read-json-object $plan.path).projects | columns }
     "codex" => {
-      let text = (open --raw $plan.path | into string)
-      let parsed = ($text | from toml)
-      if not (is-record $parsed) {
-        error make {msg: $"($plan.path): verification failed, expected TOML document"}
-      }
-      let projects = ($parsed.projects? | default {})
-      if not (is-record $projects) {
-        error make {msg: $"($plan.path): verification failed, projects is not a table"}
-      }
-      let cols = ($projects | columns)
-      if ($plan.removed | any {|key| $key in $cols }) {
-        error make {msg: $"($plan.path): verification failed, stale project still present"}
-      }
-      if ($plan.retained | any {|key| $key not-in $cols }) {
-        error make {msg: $"($plan.path): verification failed, retained project missing"}
-      }
+      (open --raw $plan.path | into string | from toml).projects? | default {} | columns
     }
-
     "gemini" => {
-      let parsed = (read-json-object $plan.path)
-      if ("trustedWorkspaces" not-in $parsed) or not (is-json-list $parsed.trustedWorkspaces) {
-        error make {msg: $"($plan.path): verification failed, trustedWorkspaces is not a list"}
-      }
-      let actual = ($parsed.trustedWorkspaces | where {|entry| ($entry | describe) == "string" })
-      let retained_strings = ($plan.retained | where {|entry| ($entry | describe) == "string" })
-      if ($plan.removed | any {|entry| $entry in $actual }) {
-        error make {msg: $"($plan.path): verification failed, stale workspace still present"}
-      }
-      if ($retained_strings | any {|entry| $entry not-in $actual }) {
-        error make {msg: $"($plan.path): verification failed, retained workspace missing"}
-      }
+      (read-json-object $plan.path).trustedWorkspaces
+      | where {|entry| ($entry | describe) == "string" }
     }
+  }
+  let retained = ($plan.retained | where {|entry| ($entry | describe) == "string" })
+  if ($plan.removed | any {|entry| $entry in $entries }) {
+    error make {msg: $"($plan.path): verification failed, stale entry still present"}
+  }
+  if ($retained | any {|entry| $entry not-in $entries }) {
+    error make {msg: $"($plan.path): verification failed, retained entry missing"}
   }
 }
 
-# Atomically restore backed-up target files from `backup_dir`.
-export def restore-backups [
+def restore-backups [
   backup_dir: path
   plans: list<record<rel_path: string, path: path>>
 ]: nothing -> nothing {
   let errors = (
     $plans
     | each {|plan|
-      let backup_file = ($backup_dir | path join $plan.rel_path)
-      if not ($backup_file | path exists) {
-        $"missing backup file: ($backup_file)"
+      let backup = ($backup_dir | path join $plan.rel_path)
+      if not ($backup | path exists) {
+        $"missing backup file: ($backup)"
       } else {
         try {
-          let tmp = (
-            mktemp -t "prune-workspaces.restore.XXXXXX" --tmpdir-path ($plan.path | path dirname)
-          )
-          try {
-            ^cp -p $backup_file $tmp
-            mv --force $tmp $plan.path
-          } catch {|err|
-            rm --force $tmp
-            error make {msg: $err.msg}
-          }
+          replace-atomic $plan.path $backup
           null
-        } catch {|err|
-          $"($plan.path): ($err.msg)"
-        }
+        } catch {|err| $"($plan.path): ($err.msg)" }
       }
     }
     | compact
   )
-  if ($errors | is-not-empty) {
-    error make {msg: ($errors | str join "; ")}
-  }
+  if ($errors | is-not-empty) { error make {msg: ($errors | str join "; ")} }
 }
 
 def apply-plans [state_root: path, plans: list<record>]: nothing -> nothing {
   let to_apply = ($plans | where {|plan| $plan.removed | is-not-empty })
-  if ($to_apply | is-empty) {
-    return
-  }
+  if ($to_apply | is-empty) { return }
 
-  mkdir $state_root
-  ^chmod 700 $state_root
   let stamp = (date now | format date "%Y%m%dT%H%M%S")
   let backup_dir = ($state_root | path join $"($stamp)-($nu.pid)")
+  mkdir $state_root
+  ^chmod 700 $state_root
   mkdir $backup_dir
   ^chmod 700 $backup_dir
 
   try {
     for plan in $to_apply {
-      let backup_file = ($backup_dir | path join $plan.rel_path)
-      mkdir ($backup_file | path dirname)
-      ^cp -p $plan.path $backup_file
+      let backup = ($backup_dir | path join $plan.rel_path)
+      mkdir ($backup | path dirname)
+      ^cp -p $plan.path $backup
     }
   } catch {|err|
-    rm --recursive --force $backup_dir
+    rm -rf $backup_dir
     print -e $"Error: failed to back up target files: ($err.msg)"
     exit 1
   }
 
   try {
-    for plan in $to_apply {
-      write-atomic $plan.path $plan.updated
-    }
-    for plan in $to_apply {
-      verify-plan $plan
-    }
+    for plan in $to_apply { replace-atomic $plan.path $plan.path $plan.updated }
+    for plan in $to_apply { verify-plan $plan }
   } catch {|err|
+    print -e $"Error: ($err.msg)"
     try {
       restore-backups $backup_dir $to_apply
     } catch {|restore_err|
-      print -e $"Error: ($err.msg)"
       print -e $"Rollback failed: ($restore_err.msg)"
       print -e $"Backups preserved at: ($backup_dir)"
       exit 1
     }
-    rm --recursive --force $backup_dir
-    print -e $"Error: ($err.msg)"
+    rm -rf $backup_dir
     print -e "Rolled back all modified files from backup."
     exit 1
   }
 
-  rm --recursive --force $backup_dir
+  rm -rf $backup_dir
 }
 
 # --------------------------------------------------------------------------------------------------
 # Output
 # --------------------------------------------------------------------------------------------------
-def pluralize [count: int, singular: string, plural: string]: nothing -> string {
-  if $count == 1 { $singular } else { $plural }
-}
-
 def print-report [plans: list<record>, apply: bool, as_json: bool]: nothing -> nothing {
-  let total_removed = (
-    $plans
-    | each {|plan| $plan.removed | length }
-    | append 0
-    | math sum
-  )
-
+  let total = ($plans | each {|plan| $plan.removed | length } | append 0 | math sum)
   if $as_json {
-    let report = {
-      mode: (if $apply { "apply" } else { "dry-run" })
-      removed_count: $total_removed
-      targets: (
-        $plans
-        | each {|plan|
-          {
-            path: $plan.path
-            removed: $plan.removed
-            retained_count: ($plan.retained | length)
+    print (
+      {
+        mode: (if $apply { "apply" } else { "dry-run" })
+        removed_count: $total
+        targets: (
+          $plans
+          | each {|plan|
+            {
+              path: $plan.path
+              removed: $plan.removed
+              retained_count: ($plan.retained | length)
+            }
           }
-        }
-      )
-    }
-    print ($report | to json)
+        )
+      }
+      | to json
+    )
     return
   }
 
-  if $total_removed == 0 {
+  if $total == 0 {
     print "No stale local workspace entries found."
     return
   }
 
   let changed = ($plans | where {|plan| $plan.removed | is-not-empty })
   for plan in $changed {
-    let count = ($plan.removed | length)
-    let word = (pluralize $count "entry" "entries")
-    print $"($plan.path): ($count) stale ($word)"
-    for entry in $plan.removed {
-      print $"  - ($entry)"
-    }
+    let n = ($plan.removed | length)
+    print $"($plan.path): ($n) stale (if $n == 1 { 'entry' } else { 'entries' })"
+    for entry in $plan.removed { print $"  - ($entry)" }
   }
 
   let files = ($changed | length)
-  let entry_word = (pluralize $total_removed "entry" "entries")
-  let file_word = (pluralize $files "file" "files")
+  let entries_word = if $total == 1 { "entry" } else { "entries" }
+  let files_word = if $files == 1 { "file" } else { "files" }
   if $apply {
-    print $"Removed ($total_removed) stale ($entry_word) across ($files) ($file_word)."
+    print $"Removed ($total) stale ($entries_word) across ($files) ($files_word)."
   } else {
-    print $"Dry run: ($total_removed) stale ($entry_word) across ($files) ($file_word). Rerun with --apply to remove them."
+    print $"Dry run: ($total) stale ($entries_word) across ($files) ($files_word). Rerun with --apply to remove them."
   }
 }
 
@@ -493,12 +357,14 @@ def main [
     | path join "agent-gc"
   )
   let state_root = ($state_dir | default --empty $default_state)
-  let prefixes = (parse-exclude-prefixes $exclude_prefix)
+  let prefixes = (
+    $exclude_prefix
+    | split row ","
+    | each {|prefix| $prefix | str trim }
+    | where {|prefix| $prefix | is-not-empty }
+  )
   let plans = (plan-targets $home_dir $prefixes)
 
-  if $apply {
-    apply-plans $state_root $plans
-  }
-
+  if $apply { apply-plans $state_root $plans }
   print-report $plans $apply $json
 }
