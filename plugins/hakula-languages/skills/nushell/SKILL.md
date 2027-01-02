@@ -55,6 +55,10 @@ user-invocable: false
 - **Path joins**: pass a literal relative path to `path join` as one `/`-separated string, as in `path join "libexec/gnubin"`, so it reads as the path it names, and give each segment that comes from a variable its own argument.
 - **Script-relative paths**: locate files beside a script through a named constant at the top, as in `const SCRIPT_DIR = path self "."`, and join paths onto it. `path self` runs only at parse time and names the file it appears in, while `$env.FILE_PWD` and `$env.CURRENT_FILE` point at the running script even inside a module.
 
+### Flags
+
+- **Short flags**: use standard short flags for common commands, such as `rm -rf`, `mv -f`, `save -f`, and `ls -a`, reserving long flags for less common or command-specific options whose meaning is not obvious from a single letter.
+
 ## Traps
 
 These traps assume the Nushell Book's [Thinking in Nu](https://www.nushell.sh/book/thinking_in_nu.html) and [Coming from Bash](https://www.nushell.sh/book/coming_from_bash.html). Reproduce a trap on the pinned Nushell before adding it.
