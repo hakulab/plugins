@@ -9,6 +9,8 @@ user-invocable: false
 
 # Shell
 
+<!-- cspell:ignore xzvf -->
+
 ## Scripts
 
 ### Dialect and strict mode
@@ -30,6 +32,10 @@ user-invocable: false
 - **Quoting**: quote every variable expansion, including inside `[[ ]]`, `[ "$#" -gt 0 ]`, redirections (`>"$file"`), and scalar assignments (`mode="$1"`), unless word splitting or pattern matching is intended.
 - **Fail fast**: reject unknown flags immediately with exit status `2`.
 - **Function scope**: declare function-local variables with `local` in Bash functions so helpers do not overwrite caller state.
+
+### Flags
+
+- **Short flags**: use standard short flags for common commands, such as `rm -rf`, `mv -f`, `ls -a`, `curl -sSL`, and `tar -xzvf`, reserving long flags for less common or command-specific options whose meaning is not obvious from a single letter.
 
 ## Traps
 
