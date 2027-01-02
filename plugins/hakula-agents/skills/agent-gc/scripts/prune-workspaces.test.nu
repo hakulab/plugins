@@ -65,8 +65,13 @@ def --wrapped run-prune [home: path, state: path, ...args: string]: nothing -> r
   run-script $SCRIPT --home $home --state-dir $state ...$args
 }
 
-def read-raw [path: path]: nothing -> string { open --raw $path | into string }
-def file-mode [path: path]: nothing -> string { ls -laD $path | first | get mode }
+def read-raw [path: path]: nothing -> string {
+  open --raw $path | into string
+}
+
+def file-mode [path: path]: nothing -> string {
+  ls -laD $path | first | get mode
+}
 
 def assert-entries [dir: path, expected: list<string>]: nothing -> nothing {
   assert equal (ls -a $dir | get name | path basename | sort) $expected
@@ -455,9 +460,18 @@ def "test missing files, missing keys, and wrong key types are safe no-ops" [] {
   assert (not ($empty.state | path exists))
 
   let cases = [
-    [name claude codex gemini];
-    ["missing-keys" '{"theme":"dark"}' "model = \"gpt-6.3-astra\"\n" '{"security":{"auth":"oauth"}}']
-    ["wrong-key-types" '{"theme":"dark","projects":"not-a-record"}' "[projects]\n" '{"trustedWorkspaces":{"not":"a-list"}}']
+    {
+      name: "missing-keys"
+      claude: '{"theme":"dark"}'
+      codex: "model = \"gpt-6.3-astra\"\n"
+      gemini: '{"security":{"auth":"oauth"}}'
+    }
+    {
+      name: "wrong-key-types"
+      claude: '{"theme":"dark","projects":"not-a-record"}'
+      codex: "[projects]\n"
+      gemini: '{"trustedWorkspaces":{"not":"a-list"}}'
+    }
   ]
 
   for case in $cases {
@@ -479,12 +493,36 @@ def "test missing files, missing keys, and wrong key types are safe no-ops" [] {
 
 def "test malformed config files fail with nonzero exit" [] {
   let cases = [
-    [name rel content err];
-    ["claude array" ".claude.json" '["/home/u/src/missing"]' "expected top-level JSON object"]
-    ["claude string" ".claude.json" '"not-an-object"' "expected top-level JSON object"]
-    ["claude invalid json" ".claude.json" "{broken" ""]
-    ["gemini array" ".gemini/antigravity-cli/settings.json" '["/home/u/src/missing"]' "expected top-level JSON object"]
-    ["codex invalid toml" ".codex/config.toml" '[projects."/home/u/src/missing"' ""]
+    {
+      name: "claude array"
+      rel: ".claude.json"
+      content: '["/home/u/src/missing"]'
+      err: "expected top-level JSON object"
+    }
+    {
+      name: "claude string"
+      rel: ".claude.json"
+      content: '"not-an-object"'
+      err: "expected top-level JSON object"
+    }
+    {
+      name: "claude invalid json"
+      rel: ".claude.json"
+      content: "{broken"
+      err: ""
+    }
+    {
+      name: "gemini array"
+      rel: ".gemini/antigravity-cli/settings.json"
+      content: '["/home/u/src/missing"]'
+      err: "expected top-level JSON object"
+    }
+    {
+      name: "codex invalid toml"
+      rel: ".codex/config.toml"
+      content: '[projects."/home/u/src/missing"'
+      err: ""
+    }
   ]
 
   for case in $cases {
@@ -495,6 +533,8 @@ def "test malformed config files fail with nonzero exit" [] {
 
     assert ($res.exit_code != 0) $"($case.name): expected nonzero exit"
     assert ($res.stderr | is-not-empty) $"($case.name): expected stderr"
-    if ($case.err | is-not-empty) { assert str contains $res.stderr $case.err $case.name }
+    if ($case.err | is-not-empty) {
+      assert str contains $res.stderr $case.err $case.name
+    }
   }
 }
