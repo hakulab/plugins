@@ -65,7 +65,10 @@
           src = ./.;
           hooks = {
             doctoc.enable = true;
-            nu-check.enable = true;
+            nu-check = {
+              enable = true;
+              settings.libDirs = [ dk.nuLib ];
+            };
             prettier.enable = true;
             shellcheck.enable = true;
             shfmt.enable = true;
@@ -79,6 +82,7 @@
         devShells.default = pkgs.mkShell {
           name = "plugins-dev";
           packages = [
+            dk.nu-test
             dk.nushell
           ];
           inputsFrom = [
@@ -104,6 +108,10 @@
               ${lib.getExe dk.nushell} --no-config-file ${./nix/check-skills.nu} ${source}
               touch "$out"
             '';
+
+          tests = dk.nuTests {
+            src = ./.;
+          };
         };
 
         # ------------------------------------------------------------------------------------------

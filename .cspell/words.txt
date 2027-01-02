@@ -68,6 +68,7 @@ subpaths
 subshell
 subshells
 substituters
+testlib
 thiserror
 tmutil
 Tufte
